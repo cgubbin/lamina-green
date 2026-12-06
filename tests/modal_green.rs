@@ -511,3 +511,39 @@ fn physical_modal_geometric_degeneracy_is_refused_even_with_declared_count_one()
         ));
     }
 }
+
+#[test]
+fn optical_ulp_geometry_preserves_the_independent_physical_residue() {
+    // Regression for the independently reproduced core0.2.4 left-null defect.
+    // Keep this gate active; do not perturb width/round the root to avoid it.
+    let beta = C::from(3908154.005915595);
+    for bits in [
+        (6e-7_f64).to_bits() - 1,
+        (6e-7_f64).to_bits(),
+        (6e-7_f64).to_bits() + 1,
+    ] {
+        let stack = Stack::from_analytical_materials(Constant::vacuum(), Constant::vacuum())
+            .analytical_layer(
+                Constant::dielectric(4.),
+                Length::centimetres(f64::from_bits(bits) * 100.),
+            )
+            .finalise();
+        let ctx = GuidedBetaGreen::compile(
+            &stack,
+            AngularFrequency::radians_per_second(2400000. * 299_792_458.),
+            beta.re,
+            PlanarBackend::Scatter4,
+            LocalAnalyticAssumption::DeclaredLocallyAnalytic,
+        )
+        .unwrap();
+        let r = ctx
+            .residue(
+                beta,
+                CoupledPoleOrder::Count(1),
+                point(3.9e-7),
+                point(1.7e-7),
+            )
+            .unwrap();
+        assert!((r.green_residue[1][1] - C::from(0.18565857778270825)).norm() < 1e-8);
+    }
+}

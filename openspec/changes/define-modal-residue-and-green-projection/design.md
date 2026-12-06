@@ -1,5 +1,19 @@
 # Design
 
+## Active C05 checkpoint — 6 December 2026
+
+D08 is accepted/published alpha3. Core prerequisite PR41 is accepted and released
+as core0.2.4 (27b2e28); publication/archive provenance is verified. The user
+explicitly authorised bounded physical C05 implementation. Candidate source
+4417728 in an isolated Green clone contains the physical maps, point residues,
+optional mode provenance and Python bridge; no Green release or source patch.
+Initial scalar/tensor tests pass, but optical-scale/ULP validation reproduced a
+core0.2.4 coupled left-null-row defect. Focused OpenSpec
+`validate-coupled-left-nullspace` and core PR43 address this demonstrated blocker.
+Do not mark physical C05 accepted or bypass its published-dependency gate.
+Earlier proposal-only language below is historical, superseded by user approval.
+
+
 ## Context
 
 This is a proposed implementation checkpoint, not authorisation to implement. See proposal.md for motivation. T05 is accepted and released at Green `fc34a06f47f3b64e627a643c94cb3b2315819442` (Rust0.1.0-alpha.2/Python0.1.0a2). Both publisher workflows passed; public-index-only installation passes446 combined tests and both new examples. No production source is changed by this proposal.

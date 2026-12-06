@@ -117,3 +117,14 @@ def test_input_sheet_and_trace_failures_are_not_zero_responses():
         green.LayerPoint(0,0.)
     with pytest.raises(ValueError):
         green.GuidedBetaGreen(lamina.Stack(1.,[lamina.Layer(4.,.006)],1.), WAVELENGTH, 390.,local_assumption=True)
+
+
+def test_optical_ulp_geometry_preserves_independent_scalar_residue():
+    # Must fail against the reproduced core0.2.4 defect; no xfail/regularisation.
+    beta, k0 = 3908154.005915595, 2400000.
+    for width in [np.nextafter(6e-7,0.),6e-7,np.nextafter(6e-7,np.inf)]:
+        stack = lamina.Stack(1.,[lamina.Layer(4.,float(width))],1.)
+        operator = green.GuidedBetaGreen(stack,2*np.pi/k0,beta,local_assumption=PREMISE)
+        result = operator.residue(beta,source=green.LayerPoint(0,3.9e-7),
+            observer=green.LayerPoint(0,1.7e-7),local_count=1)
+        np.testing.assert_allclose(result.green_residue[1,1],0.18565857778270825,rtol=0.,atol=1e-8)

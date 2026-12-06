@@ -193,3 +193,32 @@ Independent scalar Wronskians and separately assembled tensor Maxwell/Taylor
 propagators provide value, contour and scale tests. Passing a subset of fixtures
 is not release qualification; this candidate remains unreleased pending the
 bounded scientific review and all package/compiler/wheel gates.
+
+### Projection and analytic pairing decisions for the next tranche
+
+With fixed dimensionless source/observation shapes, first project by continuous
+quadrature: R_mn = integral dz dz' phi_m(z)^dagger R(z,z') psi_n(z'). The
+betaSI Green-residue matrix has m²; its current-response residue has ohm m.
+No Gram inverse or power normalisation is implicit. Check independent quadrature
+refinement and A-dagger R B covariance before reusing low-rank factors.
+
+Core factors are associated with their matching plane and SVD coefficient gauge.
+Do not assume separately returned factors at different source points share one
+global gauge. A first projected reference can integrate the physical point
+residue; reusable separated couplings need an explicit common-normalisation or
+gauge-alignment contract and independent comparison.
+
+If profiles depend on complex beta, phi(beta)^dagger is generally not a
+holomorphic observation row. A complex resolvent projection must specify an
+analytic dual/continuation, or initially hold the observation basis fixed. T05's
+support for wavevector-dependent profiles is preserved; it does not establish
+that an arbitrary beta-dependent sesquilinear pairing has a meromorphic
+continuation. Decide that contract separately before projected modal APIs.
+
+After matched projection, define a pole-subtracted remainder from the direct
+operator using exactly the same sheet, physical units and pairing. The analytic
+contact contribution stays in the direct remainder and is still counted once.
+Qualify coincident interior traces through directed limits before extending this
+API; qualify interface source sheets separately. Radiation continua, branch cuts
+and non-pole terms remain essential. Acceleration of those terms is independent
+research; a finite modal sum is not a complete Green operator.
