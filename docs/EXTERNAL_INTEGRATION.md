@@ -10,10 +10,10 @@ currents. It does not replace a device solver or provide self-consistent back-ac
 | Registry | Package | Version | Purpose |
 |---|---|---|---|
 | PyPI | `lamina-py` | `0.3.1` | Existing stack/material and continuous mode API; import `lamina` |
-| PyPI | `lamina-green` | `0.1.0a2` | Factorised exterior radiation; import `lamina_green` |
+| PyPI | `lamina-green` | `0.1.0a3` | Factorised exterior radiation; import `lamina_green` |
 | crates.io | `lamina-core` | `0.2.3` | Planar electromagnetic backends |
 | crates.io | `lamina-mode` | `0.3.1` | Continuous modes, fields and normalisation |
-| crates.io | `lamina-green` | `0.1.0-alpha.2` | Continuous driven, Green and radiation operators |
+| crates.io | `lamina-green` | `0.1.0-alpha.3` | Continuous driven, Green and radiation operators |
 | crates.io | `lamina-units` | `0.1.1` | Shared Rust physical units |
 | crates.io | `quad-rs` | `0.4.1` | Continuous vertical quadrature |
 
@@ -23,7 +23,7 @@ Use a fresh environment. This exact installation was tested with CPython 3.13:
 python3.13 -m venv lamina-integration
 . lamina-integration/bin/activate
 python -m pip install --index-url https://pypi.org/simple --only-binary=:all: \
-  'lamina-py==0.3.1' 'lamina-green==0.1.0a2' 'numpy==2.5.5'
+  'lamina-py==0.3.1' 'lamina-green==0.1.0a3' 'numpy==2.5.5'
 python -m pip check
 ```
 
@@ -39,7 +39,7 @@ Rust 1.94. Installing Rust packages is unnecessary for a Python consumer.
 Download and run the public example:
 
 ```sh
-curl -fLO https://raw.githubusercontent.com/cgubbin/lamina-green/lamina-green-py-v0.1.0a2/lamina-green-py/examples/slab_mode_radiation.py
+curl -fLO https://raw.githubusercontent.com/cgubbin/lamina-green/lamina-green-py-v0.1.0a3/lamina-green-py/examples/slab_mode_radiation.py
 python slab_mode_radiation.py --output slab-result.json
 ```
 
@@ -220,11 +220,11 @@ changing source basis. Comprehensive physical-parameter derivatives are not part
 
 ## Validation and interpretation
 
-- Green: 58 retained Rust tests on Rust 1.87/stable and extracted registry-only
+- Green: 61 retained Rust tests on Rust 1.87/stable and extracted registry-only
   crates. Existing homogeneous/interface/tensor/source/Green/flux references are
   retained; no scientific tolerance was relaxed.
 - Python: both published wheel matrices pass. A fresh environment containing
-  only public-index artifacts passes 446 combined mode/bridge/radiation tests.
+  only public-index artifacts passes 455 combined mode/bridge/radiation tests.
 - Independent Gaussian/Fresnel/profile-integral and Fourier controls verify direct,
   projected, factorised and dense power, complex basis changes, both light cones,
   and vertical/spectral refinement. Spectral order12→16 changes the synthetic
@@ -233,10 +233,10 @@ changing source basis. Comprehensive physical-parameter derivatives are not part
   path. Its profile refinement is an approximation check, not a rigorous bound.
 
 Public runs: [mode bridge publication](https://github.com/cgubbin/lamina-mode/actions/runs/47629324326),
-[Green full qualification](https://github.com/cgubbin/lamina-green/actions/runs/47659773854),
-[Green Python publication](https://github.com/cgubbin/lamina-green/actions/runs/47659773682).
+[Green full qualification](https://github.com/cgubbin/lamina-green/actions/runs/47666436803),
+[Green Python publication](https://github.com/cgubbin/lamina-green/actions/runs/47666437139).
 Published Rust/Python Green source commit:
-`fc34a06f47f3b64e627a643c94cb3b2315819442`.
+`f3a4d5c9a92287d70daf81c986c0d6c90063ec11`.
 
 Separate three questions: correctness of Lamina's continuous operator, accuracy
 of the reconstructed current, and accuracy of the resulting device estimate.
@@ -258,10 +258,47 @@ Continuous profile/contrast/current helpers, finite-window L2 conditioning diagn
 Run the multi-reference current and coherent-radiation example:
 
 ```sh
-curl -fLO https://raw.githubusercontent.com/cgubbin/lamina-green/lamina-green-py-v0.1.0a2/lamina-green-py/examples/continuous_sources.py
+curl -fLO https://raw.githubusercontent.com/cgubbin/lamina-green/lamina-green-py-v0.1.0a3/lamina-green-py/examples/continuous_sources.py
 python continuous_sources.py --output continuous-sources.json
 ```
 
 The fixed-kernel derivative is `batch.power_gradient_q_conjugate(q_hat, channel_weights=None)`, returning complex128 `(K,N)` in V m². For real channel weights, `dP=2 Re(dq†g)`. A shared q vector broadcasts without automatically summing gradients over spectral coordinates; apply the caller's integration weights and sum explicitly. Kernel, physical-parameter and basis derivatives are not supplied.
 
-Physical operator derivatives, modal Green residues, general projected Green operators and self-consistent reduced solvers remain separate work. No FDTD-specific integration is supplied.
+Physical operator derivatives, modal Green residues and self-consistent reduced solvers remain separate work. Value-level projected electric Green operators are released as described below. No FDTD-specific integration is supplied.
+
+## Released projected electric Green response
+
+Alpha3 additionally supplies real-spectral electric Green projection between distinct finite source and observation profiles. It reuses the same existing isotropic/full-tensor Stack and eligible backends; no mode solve or radiation reference planes are required. This is a weak electric response, not a self-consistent solver. See [the complete projection API](PROJECTED_GREEN.md).
+
+```python
+weight = green.SampledProfile(green.ProfileKind.DIMENSIONLESS_VECTOR,
+    [([0., 400e-9], [[0., 0., 1.]]*2)])
+observations = green.ObservationBasis((weight,))
+operator = green.SpectralGreenStack(stack, wavelength_m, backend="scatter4")
+projected = operator.project_electric(
+    source_basis=source_basis, observation_basis=observations,
+    pairing="sesquilinear_l2")
+batch = projected.evaluate(k_parallel_per_m)
+u = batch.apply(q_hat)                    # complex128 (K,M), V m²
+G = batch.green_matrix_m3                  # optional complex128 (K,M,N)
+K_current = batch.current_response_ohm_m2  # optional complex128 (K,M,N)
+# One-off action without assembling M-by-N matrices; performs new field solves:
+one_off = projected.apply(k_parallel_per_m, q_hat)
+u_direct = one_off.electric_v_m2
+```
+
+Here source_basis is an existing dimensionless SourceBasis (for mode-derived physical currents use source_basis_from_currents), k_parallel_per_m is real float64(K,2), and q_hat is complex128(N,) or(K,N) in A. Observation weights are dimensionless. For an electric-field observation profile, use observation_basis_from_profiles with an explicit positive reference_field_v_per_m and OBSERVATION role; unbounded modal profiles require an explicit finite observation window. No Gram inverse or physical normalisation is inserted. The electric weak matrix has m³, K_current=i omega mu0 G has ohm m², and the paired response has V m². It is neither a point field nor radiated power.
+
+Local contact is included once analytically. Independent source and observation quadrature controls and their numerical evidence are available through GreenProjectionSettings; the guide states estimate units for cached and coefficient-specific paths. Fixed-kernel radiation source gradients remain available, but general Green/physical-parameter/basis derivatives are not supplied.
+
+Construction is expensive in this reference formulation: the measured M=N16,K8 case took97s to build a matrix,6.1s for one-off action and0.12ms for cached application. These are local timings, not portable guarantees. Cache/reuse caller bases and projected batches when appropriate. The caller still owns planar FFTs, discretisation, weights and device-level validation. No production-scale performance claim is made.
+
+An executable independent homogeneous reference and scaling example is included:
+
+```sh
+curl -fLO https://raw.githubusercontent.com/cgubbin/lamina-green/lamina-green-py-v0.1.0a3/lamina-green-py/examples/projected_green.py
+python projected_green.py --quick --output projected-green.json
+python projected_green.py --stream-only --output projected-action.json
+```
+
+Guided-pole singularities are not silently regularised. Finite offsets can produce large responses; unresolved matching/quadrature raises typed coordinate-associated errors and returns no substitute rows. The Python cause text can identify the integration failure category without expanding every nested Rust cause; treat it as numerical unavailability, not proof of a physical pole. Modal Green residues, complex contour APIs and acceleration remain unimplemented/proposed, and must not be treated as released functionality.
