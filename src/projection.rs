@@ -10,6 +10,7 @@ use std::sync::Arc;
 type Shape = dyn Fn(Length<f64>, LimitSide) -> Result<[C; 3], DrivenError> + Send + Sync;
 
 /// Owned continuous current shape; it is not a mode or a power-normalised basis.
+/// Callbacks must be deterministic for their captured physical context.
 #[derive(Clone)]
 pub struct SourceProfile {
     support: [Length<f64>; 2],
@@ -163,6 +164,10 @@ impl SourceBasis {
             ));
         }
         Ok(Self { profiles })
+    }
+    /// Ordered dimensionless shapes; this does not imply independence or completeness.
+    pub fn profiles(&self) -> &[SourceProfile] {
+        &self.profiles
     }
     pub fn len(&self) -> usize {
         self.profiles.len()

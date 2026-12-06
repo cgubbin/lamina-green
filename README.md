@@ -78,3 +78,5 @@ MIT OR Apache-2.0. Independently reproducible public, analytic and synthetic
 validation only; no proprietary solver, geometry or data are required.
 
 Continuous mode-derived profiles, tensor contrast and equivalent currents are described in [the profile guide](docs/T05_PROFILES.md). [The external integration handoff](docs/EXTERNAL_INTEGRATION.md) records released versions and conventions.
+
+Development branch: [D08 electric Green projection](docs/PROJECTED_GREEN.md) is an unpublished alpha3 candidate. Published alpha2 installation instructions above remain valid.

@@ -5,9 +5,10 @@ use lamina_core::{
     material::{Material, MaterialHandle},
 };
 use lamina_green::{
-    AngularFrequency, ChannelRegime, Complex as C, DrivenError, Length, PlanarBackend,
-    PreparedBackground, ProfileQuadrature, ProjectedRadiation, ProjectionError, SourceBasis,
-    SourceProfile,
+    AngularFrequency, ChannelRegime, Complex as C, DrivenError, GreenProjectionError,
+    GreenProjectionQuadrature, Length, ObservationBasis, ObservationProfile, ObservationQuadrature,
+    Pairing, PlanarBackend, PreparedBackground, ProfileQuadrature, ProjectedElectricGreen,
+    ProjectedRadiation, ProjectionError, SourceBasis, SourceProfile,
 };
 use pyo3::{
     create_exception,
@@ -17,6 +18,8 @@ use pyo3::{
 };
 create_exception!(_native, RadiationError, PyException);
 create_exception!(_native, BatchEvaluationError, RadiationError);
+create_exception!(_native, GreenProjectionFailure, PyException);
+create_exception!(_native, GreenBatchEvaluationError, GreenProjectionFailure);
 
 fn fail(error: impl std::fmt::Display) -> PyErr {
     RadiationError::new_err(error.to_string())
@@ -316,6 +319,220 @@ impl NativeStack {
             planes: planes_m.map(|v| Length::centimetres(v * 100.)),
         })
     }
+    // Numeric wire boundary: two roles and independently dimensioned controls.
+    #[allow(clippy::too_many_arguments, clippy::type_complexity)]
+    fn apply_electric(
+        &self,
+        py: Python<'_>,
+        coordinates: &[u8],
+        sources: &NativeSourceBasis,
+        observations: &NativeSourceBasis,
+        coefficients: &[u8],
+        source_controls: (f64, f64, usize, f64),
+        observation_controls: (f64, f64, usize, f64),
+        max_source_evaluations: usize,
+    ) -> PyResult<(Py<PyBytes>, Py<PyBytes>, Py<PyBytes>, Py<PyBytes>)> {
+        let coordinates = f64_values(coordinates)?;
+        if !coordinates.len().is_multiple_of(2) {
+            return Err(PyValueError::new_err("coordinates must have shape (K,2)"));
+        }
+        let coordinates: Vec<_> = coordinates.chunks_exact(2).map(|v| [v[0], v[1]]).collect();
+        let q = complex_values(coefficients)?;
+        if coordinates.len().checked_mul(sources.basis.len()) != Some(q.len()) {
+            return Err(PyValueError::new_err("coefficients must have shape (K,N)"));
+        }
+        let observers = ObservationBasis::new(
+            observations
+                .basis
+                .profiles()
+                .iter()
+                .cloned()
+                .map(ObservationProfile::from_dimensionless_shape)
+                .collect(),
+        )
+        .map_err(fail)?;
+        let (r, a, n, d) = source_controls;
+        let source = ProfileQuadrature {
+            relative_tolerance: r,
+            absolute_tolerance_v_m: a,
+            max_evaluations: n,
+            minimum_interval: Length::centimetres(d * 100.),
+        };
+        let (r, a, n, d) = observation_controls;
+        let observation = ObservationQuadrature {
+            relative_tolerance: r,
+            absolute_tolerance_ohm_m2: a,
+            max_evaluations: n,
+            minimum_interval: Length::centimetres(d * 100.),
+        };
+        let settings = GreenProjectionQuadrature {
+            source,
+            observation,
+            max_source_evaluations_per_pair: max_source_evaluations,
+        };
+        let mut output = Vec::new();
+        for (i, k) in coordinates.iter().enumerate() {
+            let result = py.detach(|| {
+                self.prepared
+                    .compile(self.backend, *k)
+                    .map_err(GreenProjectionError::from)?
+                    .apply_electric_projected(
+                        &sources.basis,
+                        &observers,
+                        &q[i * sources.basis.len()..(i + 1) * sources.basis.len()],
+                        Pairing::SesquilinearL2,
+                        settings,
+                    )
+            });
+            match result {
+                Ok(v) => output.push(v),
+                Err(e) => {
+                    let error = GreenBatchEvaluationError::new_err(e.to_string());
+                    let value = error.value(py);
+                    value.setattr("index", i)?;
+                    value.setattr("wavevector_per_m", k.to_vec())?;
+                    value.setattr("cause", e.to_string())?;
+                    if let GreenProjectionError::Pair {
+                        observation_index, ..
+                    } = &e
+                    {
+                        value.setattr("observation_index", *observation_index)?;
+                    }
+                    // A coherent source is being integrated, not a single original column.
+                    return Err(error);
+                }
+            }
+        }
+        let electric = complex_bytes(
+            py,
+            output.iter().flat_map(|v| v.electric_v_m2.iter().copied()),
+        );
+        let estimates = real_bytes(
+            py,
+            output.iter().flat_map(|v| {
+                v.evidence.iter().flat_map(|e| {
+                    [
+                        e.observation_error_ohm_m2,
+                        e.max_source_field_error_v_m,
+                        e.source_error_indicator_ohm_m2,
+                    ]
+                })
+            }),
+        );
+        let counts: Vec<u8> = output
+            .iter()
+            .flat_map(|v| {
+                v.evidence.iter().flat_map(|e| {
+                    [
+                        e.observation_evaluations as u64,
+                        e.source_evaluations as u64,
+                        e.reused_field_samples as u64,
+                    ]
+                })
+            })
+            .flat_map(u64::to_ne_bytes)
+            .collect();
+        let flags: Vec<u8> = output
+            .iter()
+            .flat_map(|v| {
+                v.evidence
+                    .iter()
+                    .map(|e| u8::from(e.attenuation_underflow_possible))
+            })
+            .collect();
+        Ok((
+            electric,
+            estimates,
+            PyBytes::new(py, &counts).unbind(),
+            PyBytes::new(py, &flags).unbind(),
+        ))
+    }
+    // Distinct bases and independently dimensioned integration controls.
+    #[allow(clippy::too_many_arguments)]
+    fn project_electric(
+        &self,
+        py: Python<'_>,
+        coordinates: &[u8],
+        sources: &NativeSourceBasis,
+        observations: &NativeSourceBasis,
+        source_controls: (f64, f64, usize, f64),
+        observation_controls: (f64, f64, usize, f64),
+        max_source_evaluations: usize,
+    ) -> PyResult<NativeGreenBatch> {
+        let coordinates = f64_values(coordinates)?;
+        if !coordinates.len().is_multiple_of(2) {
+            return Err(PyValueError::new_err("coordinates must have shape (K,2)"));
+        }
+        let coordinates: Vec<_> = coordinates.chunks_exact(2).map(|v| [v[0], v[1]]).collect();
+        let observer = ObservationBasis::new(
+            observations
+                .basis
+                .profiles()
+                .iter()
+                .cloned()
+                .map(ObservationProfile::from_dimensionless_shape)
+                .collect(),
+        )
+        .map_err(fail)?;
+        let (r, a, n, d) = source_controls;
+        let source = ProfileQuadrature {
+            relative_tolerance: r,
+            absolute_tolerance_v_m: a,
+            max_evaluations: n,
+            minimum_interval: Length::centimetres(d * 100.),
+        };
+        let (r, a, n, d) = observation_controls;
+        let observation = ObservationQuadrature {
+            relative_tolerance: r,
+            absolute_tolerance_ohm_m2: a,
+            max_evaluations: n,
+            minimum_interval: Length::centimetres(d * 100.),
+        };
+        let controls = GreenProjectionQuadrature {
+            source,
+            observation,
+            max_source_evaluations_per_pair: max_source_evaluations,
+        };
+        let mut output = Vec::new();
+        for (index, k) in coordinates.iter().enumerate() {
+            let result = py.detach(|| {
+                self.prepared
+                    .compile(self.backend, *k)
+                    .map_err(GreenProjectionError::from)?
+                    .project_electric_green(
+                        &sources.basis,
+                        &observer,
+                        Pairing::SesquilinearL2,
+                        controls,
+                    )
+            });
+            match result {
+                Ok(value) => output.push(value),
+                Err(error) => {
+                    let exception = GreenBatchEvaluationError::new_err(error.to_string());
+                    let value = exception.value(py);
+                    value.setattr("index", index)?;
+                    value.setattr("wavevector_per_m", k.to_vec())?;
+                    value.setattr("cause", error.to_string())?;
+                    if let GreenProjectionError::Pair {
+                        observation_index,
+                        source_index,
+                        ..
+                    } = &error
+                    {
+                        value.setattr("observation_index", *observation_index)?;
+                        value.setattr("source_index", *source_index)?;
+                    }
+                    return Err(exception);
+                }
+            }
+        }
+        Ok(NativeGreenBatch {
+            output,
+            observations: observer.len(),
+            sources: sources.basis.len(),
+        })
+    }
     fn evaluate(
         &self,
         py: Python<'_>,
@@ -519,6 +736,100 @@ impl NativeBatch {
     }
 }
 
+#[pyclass(frozen)]
+struct NativeGreenBatch {
+    output: Vec<ProjectedElectricGreen>,
+    observations: usize,
+    sources: usize,
+}
+#[pymethods]
+impl NativeGreenBatch {
+    fn shape(&self) -> (usize, usize, usize) {
+        (self.output.len(), self.observations, self.sources)
+    }
+    fn current_bytes(&self, py: Python<'_>) -> Py<PyBytes> {
+        complex_bytes(
+            py,
+            self.output
+                .iter()
+                .flat_map(|v| v.current_response_ohm_m2().iter().copied()),
+        )
+    }
+    fn green_bytes(&self, py: Python<'_>) -> PyResult<Py<PyBytes>> {
+        let matrices: Result<Vec<_>, _> = self.output.iter().map(|v| v.green_matrix_m3()).collect();
+        Ok(complex_bytes(
+            py,
+            matrices
+                .map_err(|e| GreenProjectionFailure::new_err(e.to_string()))?
+                .into_iter()
+                .flatten(),
+        ))
+    }
+    fn evidence_bytes(&self, py: Python<'_>) -> Py<PyBytes> {
+        real_bytes(
+            py,
+            self.output.iter().flat_map(|v| {
+                v.evidence.iter().flat_map(|e| {
+                    [
+                        e.observation_error_ohm_m2,
+                        e.max_source_field_error_v_m,
+                        e.source_error_indicator_ohm_m2,
+                    ]
+                })
+            }),
+        )
+    }
+    fn count_bytes(&self, py: Python<'_>) -> Py<PyBytes> {
+        let bytes: Vec<u8> = self
+            .output
+            .iter()
+            .flat_map(|v| {
+                v.evidence.iter().flat_map(|e| {
+                    [
+                        e.observation_evaluations as u64,
+                        e.source_evaluations as u64,
+                        e.reused_field_samples as u64,
+                    ]
+                })
+            })
+            .flat_map(u64::to_ne_bytes)
+            .collect();
+        PyBytes::new(py, &bytes).unbind()
+    }
+    fn underflow_bytes(&self, py: Python<'_>) -> Py<PyBytes> {
+        let bytes: Vec<u8> = self
+            .output
+            .iter()
+            .flat_map(|v| {
+                v.evidence
+                    .iter()
+                    .map(|e| u8::from(e.attenuation_underflow_possible))
+            })
+            .collect();
+        PyBytes::new(py, &bytes).unbind()
+    }
+    fn apply(&self, py: Python<'_>, coefficients: &[u8]) -> PyResult<Py<PyBytes>> {
+        let q = complex_values(coefficients)?;
+        if self.output.len().checked_mul(self.sources) != Some(q.len()) {
+            return Err(PyValueError::new_err("coefficients must have shape (K,N)"));
+        }
+        let result: Result<Vec<_>, _> = py.detach(|| {
+            self.output
+                .iter()
+                .enumerate()
+                .map(|(i, p)| p.apply(&q[i * self.sources..(i + 1) * self.sources]))
+                .collect()
+        });
+        Ok(complex_bytes(
+            py,
+            result
+                .map_err(|e| GreenProjectionFailure::new_err(e.to_string()))?
+                .into_iter()
+                .flatten(),
+        ))
+    }
+}
+
 #[pymodule]
 fn _native(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add("RadiationError", m.py().get_type::<RadiationError>())?;
@@ -526,6 +837,15 @@ fn _native(m: &Bound<'_, PyModule>) -> PyResult<()> {
         "BatchEvaluationError",
         m.py().get_type::<BatchEvaluationError>(),
     )?;
+    m.add(
+        "GreenProjectionFailure",
+        m.py().get_type::<GreenProjectionFailure>(),
+    )?;
+    m.add(
+        "GreenBatchEvaluationError",
+        m.py().get_type::<GreenBatchEvaluationError>(),
+    )?;
+    m.add_class::<NativeGreenBatch>()?;
     m.add_class::<NativeSourceBasis>()?;
     m.add_class::<NativeStack>()?;
     m.add_class::<NativeBatch>()?;
