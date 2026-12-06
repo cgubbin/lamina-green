@@ -22,7 +22,7 @@ ndarray = "0.17.2"
 num-complex = "0.4.6"
 nalgebra = "0.33.3"
 thiserror = "2.0.18"
-quad-rs = "=0.4.0"
+quad-rs = "=0.4.1"
 # Read quadrature termination explicitly; no runner abstraction is exposed.
 trellis-runner = "=0.4.1"
 
