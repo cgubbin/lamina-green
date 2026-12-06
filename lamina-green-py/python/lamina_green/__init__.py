@@ -11,7 +11,7 @@ import numpy as np
 import lamina
 from . import _native
 
-__version__ = "0.1.0a2"
+__version__ = "0.1.0a3"
 RadiationError = _native.RadiationError
 BatchEvaluationError = _native.BatchEvaluationError
 CHANNEL_ORDER = ("lower_TE", "lower_TM", "upper_TE", "upper_TM")
@@ -103,6 +103,34 @@ class QuadratureSettings:
     def _tuple(self):
         return (self.relative_tolerance, self.absolute_tolerance_v_m, self.max_evaluations, self.minimum_interval_m)
 
+def _prepared_snapshot(stack, wavelength_m, reference_planes_m, backend):
+    if not isinstance(stack, lamina.Stack):
+        raise TypeError("stack must be an existing lamina.Stack")
+    if stack.left_termination is not None or stack.right_termination is not None:
+        raise RadiationError("radiation operators currently require open exterior terminations")
+    if not hasattr(stack, "constitutive_tensors"):
+        raise RadiationError("a compatible lamina-py sampling-bridge build is required; see the alpha compatibility manifest")
+    if np.iscomplexobj(wavelength_m):
+        raise ValueError("wavelength_m must be real")
+    wavelength = float(wavelength_m)
+    epsilon, mu, isotropic = stack.constitutive_tensors(wavelength)
+    thickness = np.asarray([layer.thickness_m for layer in stack.layers], dtype=np.float64)
+    if reference_planes_m is None:
+        # NativeStack also stores radiation planes. These unused closure values
+        # do not enclose or restrict sources in the general Green path.
+        planes = (0., float(thickness.sum()))
+    else:
+        plane_values = tuple(reference_planes_m)
+        if any(np.iscomplexobj(v) for v in plane_values):
+            raise ValueError("reference planes must be real")
+        planes = tuple(float(v) for v in plane_values)
+        if len(planes) != 2:
+            raise ValueError("reference_planes_m must contain lower and upper positions")
+    backend = str(backend).lower()
+    native = _native.NativeStack(wavelength, epsilon.tobytes(), mu.tobytes(),
+        isotropic.tolist(), thickness.tobytes(), planes, backend)
+    return wavelength, backend, planes, native
+
 @dataclass(frozen=True, eq=False, init=False)
 class RadiationStack:
     """Fixed-wavelength value snapshot of an existing open lamina.Stack.
@@ -116,26 +144,9 @@ class RadiationStack:
     _native: object = field(repr=False)
 
     def __init__(self, stack: lamina.Stack, wavelength_m: float, *, reference_planes_m, backend="scatter4"):
-        if not isinstance(stack, lamina.Stack):
-            raise TypeError("stack must be an existing lamina.Stack")
-        if stack.left_termination is not None or stack.right_termination is not None:
-            raise RadiationError("radiation operators currently require open exterior terminations")
-        if not hasattr(stack, "constitutive_tensors"):
-            raise RadiationError("a compatible lamina-py sampling-bridge build is required; see the alpha compatibility manifest")
-        if np.iscomplexobj(wavelength_m):
-            raise ValueError("wavelength_m must be real")
-        wavelength = float(wavelength_m)
-        epsilon, mu, isotropic = stack.constitutive_tensors(wavelength)
-        thickness = np.asarray([layer.thickness_m for layer in stack.layers], dtype=np.float64)
-        plane_values = tuple(reference_planes_m)
-        if any(np.iscomplexobj(v) for v in plane_values):
-            raise ValueError("reference planes must be real")
-        planes = tuple(float(v) for v in plane_values)
-        if len(planes) != 2:
-            raise ValueError("reference_planes_m must contain lower and upper positions")
-        backend = str(backend).lower()
-        native = _native.NativeStack(wavelength, epsilon.tobytes(), mu.tobytes(),
-            isotropic.tolist(), thickness.tobytes(), planes, backend)
+        if reference_planes_m is None:
+            raise TypeError("radiation reference planes must be supplied")
+        wavelength, backend, planes, native = _prepared_snapshot(stack, wavelength_m, reference_planes_m, backend)
         object.__setattr__(self, "wavelength_m", wavelength)
         object.__setattr__(self, "backend", backend)
         object.__setattr__(self, "reference_planes_m", planes)
@@ -295,3 +306,10 @@ __all__ = ["SourceProfile", "PiecewiseSourceProfile", "SourceBasis", "Quadrature
     "RadiationBatch", "RadiationResult", "RadiationError", "BatchEvaluationError",
     "CHANNEL_ORDER", "ACCOUNTING", "ProfileKind", "BasisRole", "VerticalProfile", "SampledProfile",
     "ModeProfile", "PermittivityContrast", "VerticalBasis", "TabulationEvidence", "SourceConversion", "source_basis_from_currents"]
+
+from .projected import (ObservationBasis, ObservationConversion, observation_basis_from_profiles,
+    ObservationQuadratureSettings, GreenProjectionSettings, SpectralGreenStack,
+    ProjectedGreenOperator, ProjectedGreenBatch, PairedGreenResponse, GreenProjectionFailure, GreenBatchEvaluationError)
+__all__ += ["ObservationBasis", "ObservationConversion", "observation_basis_from_profiles",
+    "ObservationQuadratureSettings", "GreenProjectionSettings", "SpectralGreenStack",
+    "ProjectedGreenOperator", "ProjectedGreenBatch", "PairedGreenResponse", "GreenProjectionFailure", "GreenBatchEvaluationError"]

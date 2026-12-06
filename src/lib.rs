@@ -11,8 +11,14 @@ mod isotropic;
 pub use adapter::{CompiledBackground, PlanarBackend, PointResponse, PreparedBackground};
 mod channels;
 mod power;
+mod projected_green;
+pub use projected_green::PairedElectricResponse;
 mod projection;
 pub use power::{ChannelPowerOperator, ExteriorPower, PowerAccounting, RadiationResult};
+pub use projected_green::{
+    GreenIntegrandError, GreenProjectionError, GreenProjectionEvidence, GreenProjectionQuadrature,
+    ObservationBasis, ObservationProfile, ObservationQuadrature, Pairing, ProjectedElectricGreen,
+};
 pub use projection::{
     ProjectedRadiation, ProjectionError, ProjectionResponse, SourceBasis, SourceProfile,
 };
