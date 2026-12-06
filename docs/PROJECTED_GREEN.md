@@ -1,6 +1,6 @@
 # Projecting the spectral electric Green operator
 
-This is the **unpublished D08 candidate**, Rust0.1.0-alpha.3/Python0.1.0a3. The published alpha2 radiation and continuous-profile interfaces remain unchanged. General projection is independent of modal discovery; there is no new Rust dependency on lamina-mode.
+This capability is released in **Rust0.1.0-alpha.3/Python0.1.0a3**. Existing alpha2 radiation and continuous-profile interfaces remain supported. General projection is independent of modal discovery; there is no new Rust dependency on lamina-mode.
 
 ## Mathematical object and units
 
@@ -99,3 +99,5 @@ Independent homogeneous closed-form integrals check transverse components and th
 The executable [projected_green.py](../lamina-green-py/examples/projected_green.py) compares analytic dyad integrals, independent inner/outer refinement and matched-size construction/apply/storage costs. `--quick` runs a smaller CI workload. Its large collections contain redundant constant profiles deliberately; this is not physical basis completeness or a full reduced solver benchmark.
 
 Only value-level real-spectral electric projection is supplied. Complex modal residues, H-observation extensions, reciprocal bilinear pairings, automatic dual bases, general physical/basis derivatives, spatial integration and self-consistent solvers remain separate work. A current profile reconstructed from an external device field remains an approximation even when its continuous operator is accurately evaluated.
+
+Near guided poles the unregularised response can become large, and sufficiently ill-conditioned matching or unresolved quadrature is refused with coordinate/pair-associated numerical errors. A nominal modal coordinate is itself finite precision. No artificial loss, clipping or zero substitution is applied, and an unresolved numerical solve is not a physical pole classification. Avoid treating finite near-pole values as a certified resolvent limit.

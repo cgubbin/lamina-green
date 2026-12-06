@@ -12,7 +12,7 @@ requires positive lossless isotropic media. Unsupported cases fail explicitly.
 ## Python
 
 ```sh
-python -m pip install 'lamina-py==0.3.1' 'lamina-green==0.1.0a2'
+python -m pip install 'lamina-py==0.3.1' 'lamina-green==0.1.0a3'
 ```
 
 See [the Python guide](lamina-green-py/README.md) for the complete API, units,
@@ -28,7 +28,7 @@ uses integer APIs stabilised in 1.87). Building Python bindings requires Rust
 
 ```toml
 [dependencies]
-lamina-green = "=0.1.0-alpha.2"
+lamina-green = "=0.1.0-alpha.3"
 lamina-core = "=0.2.3"
 ```
 
@@ -79,4 +79,4 @@ validation only; no proprietary solver, geometry or data are required.
 
 Continuous mode-derived profiles, tensor contrast and equivalent currents are described in [the profile guide](docs/T05_PROFILES.md). [The external integration handoff](docs/EXTERNAL_INTEGRATION.md) records released versions and conventions.
 
-Development branch: [D08 electric Green projection](docs/PROJECTED_GREEN.md) is an unpublished alpha3 candidate. Published alpha2 installation instructions above remain valid.
+[Electric Green projection](docs/PROJECTED_GREEN.md) is released in alpha3, including distinct source/observation profiles, cached matrix application and coefficient-specific actions.
