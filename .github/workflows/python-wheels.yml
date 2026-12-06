@@ -1,0 +1,62 @@
+name: Python wheel qualification
+on: [workflow_call, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: dtolnay/rust-toolchain@stable
+      - run: python -m pip install "maturin>=1.9,<2" ziglang
+      - run: maturin build --release --locked --zig --compatibility manylinux2014 --manifest-path lamina-green-py/Cargo.toml --out dist
+      - run: python .scripts/release_metadata.py record evidence dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: green-wheel
+          path: dist/*.whl
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: green-wheel-provenance
+          path: evidence/
+  test:
+    needs: build
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: green-wheel
+          path: dist
+      - name: Install published dependencies and the built wheel in a fresh environment
+        run: |
+          python -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install dist/*.whl 'lamina-py==0.3.1' pytest
+          "$RUNNER_TEMP/venv/bin/pip" check
+          "$RUNNER_TEMP/venv/bin/pip" freeze > "$RUNNER_TEMP/python-environment.txt"
+      - name: Exercise arrays and independent physical reference without Rust on PATH
+        run: |
+          export PATH="$RUNNER_TEMP/venv/bin:/usr/bin:/bin"
+          if command -v cargo || command -v rustc; then exit 1; fi
+          python -m pytest -q lamina-green-py/tests
+          python lamina-green-py/examples/separable_gaussian.py --output "$RUNNER_TEMP/gaussian.json"
+          python lamina-green-py/examples/basis_scaling.py --output "$RUNNER_TEMP/scaling.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: green-python-${{ matrix.python }}-evidence
+          path: |
+            ${{ runner.temp }}/python-environment.txt
+            ${{ runner.temp }}/gaussian.json
+            ${{ runner.temp }}/scaling.json

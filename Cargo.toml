@@ -1,0 +1,31 @@
+[package]
+name = "lamina-green"
+version = "0.1.0-alpha.1"
+edition = "2024"
+rust-version = "1.85"
+license = "MIT OR Apache-2.0"
+description = "Continuous driven Maxwell, spectral Green and radiation operators for stratified media"
+repository = "https://github.com/cgubbin/lamina-green"
+readme = "README.md"
+authors = ["Christopher R. Gubbin <cgubbin@gmail.com>"]
+keywords = ["electromagnetics", "photonics", "green-function", "radiation", "optics"]
+categories = ["science", "mathematics"]
+include = ["/src/**/*.rs", "/examples/**/*.rs", "/tests/**/*", "/docs/**/*.md", "/Cargo.toml", "/README.md", "/CHANGELOG.md", "/LICENSE*"]
+
+[workspace]
+members = ["lamina-green-py"]
+
+[dependencies]
+lamina-core = "=0.2.3"
+lamina-units = "=0.1.1"
+ndarray = "0.17.2"
+num-complex = "0.4.6"
+nalgebra = "0.33.3"
+thiserror = "2.0.18"
+quad-rs = "=0.4.0"
+# Read quadrature termination explicitly; no runner abstraction is exposed.
+trellis-runner = "=0.4.1"
+
+[profile.test]
+opt-level = 1
+

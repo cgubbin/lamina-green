@@ -1,0 +1,1 @@
+{"schema":1,"package":"lamina-green","siblings":{},"registry_requirements":{"lamina-core":"=0.2.3","lamina-units":"=0.1.1","quad-rs":"=0.4.0"},"python_requirements":{"lamina-py":">=0.3.1,<0.4","numpy":">=1.24"}}
