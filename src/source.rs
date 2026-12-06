@@ -50,6 +50,34 @@ pub fn electric_jump(
     {
         return Err(DrivenError::InvalidInput("source coordinates or moment"));
     }
+    electric_jump_analytic(
+        epsilon,
+        k0_per_m,
+        k_parallel_per_m.map(C::from),
+        current_moment_a_m,
+    )
+}
+
+// One Maxwell source formula shared by real direct and fixed-frequency analytic
+// beta paths. This does not create a frequency continuation from frozen values.
+pub(crate) fn electric_jump_analytic(
+    epsilon: &Tensor3<C>,
+    k0_per_m: f64,
+    k_parallel_per_m: [C; 2],
+    current_moment_a_m: [C; 3],
+) -> Result<ElectricJump, DrivenError> {
+    check_tensor(epsilon)?;
+    if !k0_per_m.is_finite()
+        || k0_per_m <= 0.
+        || !k_parallel_per_m
+            .into_iter()
+            .all(|v| v.re.is_finite() && v.im.is_finite())
+        || !current_moment_a_m
+            .into_iter()
+            .all(|v| v.re.is_finite() && v.im.is_finite())
+    {
+        return Err(DrivenError::InvalidInput("source coordinates or moment"));
+    }
     let [kx, ky] = k_parallel_per_m;
     let [jx, jy, jz] = current_moment_a_m;
     let normal = jz / epsilon[2][2];
@@ -81,6 +109,24 @@ pub fn reconstruct(
     check_tensor(epsilon)?;
     check_tensor(mu)?;
     if !k0_per_m.is_finite() || k0_per_m <= 0. || !k.into_iter().all(f64::is_finite) {
+        return Err(DrivenError::InvalidInput("reconstruction coordinates"));
+    }
+    reconstruct_analytic(epsilon, mu, k0_per_m, k.map(C::from), state)
+}
+
+pub(crate) fn reconstruct_analytic(
+    epsilon: &Tensor3<C>,
+    mu: &Tensor3<C>,
+    k0_per_m: f64,
+    k: [C; 2],
+    state: &TangentialState,
+) -> Result<FieldSample, DrivenError> {
+    check_tensor(epsilon)?;
+    check_tensor(mu)?;
+    if !k0_per_m.is_finite()
+        || k0_per_m <= 0.
+        || !k.into_iter().all(|v| v.re.is_finite() && v.im.is_finite())
+    {
         return Err(DrivenError::InvalidInput("reconstruction coordinates"));
     }
     let [kx, ky] = k;

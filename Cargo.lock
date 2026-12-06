@@ -12,6 +12,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "argloc"
+version = "0.3.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "da8b7818c38647166bb40050e86c966ad4df45b7c566c891166300e0fb20f234"
+dependencies = [
+ "nalgebra",
+ "num-traits",
+ "quad-rs",
+ "quadtree_core",
+ "thiserror",
+]
+
+[[package]]
 name = "autocfg"
 version = "1.5.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -64,9 +77,9 @@ dependencies = [
 
 [[package]]
 name = "lamina-core"
-version = "0.2.3"
+version = "0.2.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a7bdf409fc6a964c0ee6df359c668e780cdd447a2f1c077b129fefb48a666e5f"
+checksum = "c965f8480791435e2ee7a79c56f6698f8b54134233fa36f78b7b089bb074ee07"
 dependencies = [
  "itertools",
  "lamina-units",
@@ -82,6 +95,7 @@ name = "lamina-green"
 version = "0.1.0-alpha.3"
 dependencies = [
  "lamina-core",
+ "lamina-mode",
  "lamina-units",
  "nalgebra",
  "ndarray",
@@ -98,6 +112,21 @@ dependencies = [
  "lamina-core",
  "lamina-green",
  "pyo3",
+]
+
+[[package]]
+name = "lamina-mode"
+version = "0.3.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d21d83ad957075add0650b586d7179a9008c4857da986a9363564103c1a1017e"
+dependencies = [
+ "argloc",
+ "lamina-core",
+ "lamina-units",
+ "nalgebra",
+ "ndarray",
+ "num-traits",
+ "thiserror",
 ]
 
 [[package]]
@@ -334,6 +363,17 @@ dependencies = [
  "num-complex",
  "num-traits",
  "ordered-float",
+ "thiserror",
+ "trellis-runner",
+]
+
+[[package]]
+name = "quadtree_core"
+version = "0.4.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "103cf2185b526885f3d680c30e6d3e85afaafc3a762be2ba2c1c2f8615ae6786"
+dependencies = [
+ "num-traits",
  "thiserror",
  "trellis-runner",
 ]

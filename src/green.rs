@@ -19,7 +19,7 @@ pub struct SpectralDyad {
     /// Smallest matching margin across the three unit-current source solves.
     pub minimum_matching_margin: f64,
     pub attenuation_underflow_possible: bool,
-    prefactor: C,
+    pub(crate) prefactor: C,
 }
 impl SpectralDyad {
     /// Apply the regular dyad to an electric moment in A m; return Ehat in V m.

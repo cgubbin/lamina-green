@@ -103,18 +103,22 @@ class QuadratureSettings:
     def _tuple(self):
         return (self.relative_tolerance, self.absolute_tolerance_v_m, self.max_evaluations, self.minimum_interval_m)
 
-def _prepared_snapshot(stack, wavelength_m, reference_planes_m, backend):
+def _stack_snapshot(stack, wavelength_m, failure_class=RadiationError):
     if not isinstance(stack, lamina.Stack):
         raise TypeError("stack must be an existing lamina.Stack")
     if stack.left_termination is not None or stack.right_termination is not None:
-        raise RadiationError("radiation operators currently require open exterior terminations")
+        raise failure_class("radiation operators currently require open exterior terminations")
     if not hasattr(stack, "constitutive_tensors"):
-        raise RadiationError("a compatible lamina-py sampling-bridge build is required; see the alpha compatibility manifest")
+        raise failure_class("a compatible lamina-py sampling-bridge build is required; see the alpha compatibility manifest")
     if np.iscomplexobj(wavelength_m):
         raise ValueError("wavelength_m must be real")
     wavelength = float(wavelength_m)
     epsilon, mu, isotropic = stack.constitutive_tensors(wavelength)
     thickness = np.asarray([layer.thickness_m for layer in stack.layers], dtype=np.float64)
+    return wavelength, epsilon, mu, isotropic, thickness
+
+def _prepared_snapshot(stack, wavelength_m, reference_planes_m, backend):
+    wavelength, epsilon, mu, isotropic, thickness = _stack_snapshot(stack, wavelength_m)
     if reference_planes_m is None:
         # NativeStack also stores radiation planes. These unused closure values
         # do not enclose or restrict sources in the general Green path.
@@ -313,3 +317,6 @@ from .projected import (ObservationBasis, ObservationConversion, observation_bas
 __all__ += ["ObservationBasis", "ObservationConversion", "observation_basis_from_profiles",
     "ObservationQuadratureSettings", "GreenProjectionSettings", "SpectralGreenStack",
     "ProjectedGreenOperator", "ProjectedGreenBatch", "PairedGreenResponse", "GreenProjectionFailure", "GreenBatchEvaluationError"]
+
+from .modal import (GuidedBetaGreen, LayerPoint, LocalAnalyticAssumption,
+    AnalyticElectricDyad, ElectricGreenResidue, SimplePoleEvidence, ModalGreenFailure)

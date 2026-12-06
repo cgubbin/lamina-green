@@ -21,3 +21,13 @@ jobs:
       - run: bash .scripts/check-package.sh
   python:
     uses: ./.github/workflows/python-wheels.yml
+
+  modal:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: "1.94.0"
+      - name: Optional accepted-mode provenance qualification
+        run: cargo test --locked -p lamina-green --features modal --all-targets

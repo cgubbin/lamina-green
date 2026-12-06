@@ -1,4 +1,5 @@
 //! Numeric wire boundary only. Existing lamina.Stack owns material interpretation.
+mod modal;
 use lamina_core::{
     ComplexScalar, MaterialRegion, Rotation, Sampled, Stack, Tensor3, TensorMaterial,
     TensorMaterialHandle, TensorStack,
@@ -118,7 +119,7 @@ impl TensorMaterial for TensorValue {
         })
     }
 }
-fn region(epsilon: Tensor3<C>, mu: Tensor3<C>, isotropic: bool) -> PyResult<MaterialRegion<C>> {
+fn check_region_snapshot(epsilon: &Tensor3<C>, mu: &Tensor3<C>, isotropic: bool) -> PyResult<()> {
     if !epsilon
         .iter()
         .flatten()
@@ -139,6 +140,13 @@ fn region(epsilon: Tensor3<C>, mu: Tensor3<C>, isotropic: bool) -> PyResult<Mate
                 }
             }
         }
+    }
+    Ok(())
+}
+
+fn region(epsilon: Tensor3<C>, mu: Tensor3<C>, isotropic: bool) -> PyResult<MaterialRegion<C>> {
+    check_region_snapshot(&epsilon, &mu, isotropic)?;
+    if isotropic {
         Ok(MaterialHandle::new(ScalarValue {
             epsilon: epsilon[0][0],
             mu: mu[0][0],
@@ -845,6 +853,7 @@ fn _native(m: &Bound<'_, PyModule>) -> PyResult<()> {
         "GreenBatchEvaluationError",
         m.py().get_type::<GreenBatchEvaluationError>(),
     )?;
+    modal::register(m)?;
     m.add_class::<NativeGreenBatch>()?;
     m.add_class::<NativeSourceBasis>()?;
     m.add_class::<NativeStack>()?;

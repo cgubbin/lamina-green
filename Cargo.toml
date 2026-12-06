@@ -16,7 +16,8 @@ include = ["/src/**/*.rs", "/examples/**/*.rs", "/tests/**/*", "/docs/**/*.md", 
 members = ["lamina-green-py"]
 
 [dependencies]
-lamina-core = "=0.2.3"
+lamina-core = "=0.2.4"
+lamina-mode = { version = "=0.3.1", default-features = false, optional = true }
 lamina-units = "=0.1.1"
 ndarray = "0.17.2"
 num-complex = "0.4.6"
@@ -29,3 +30,8 @@ trellis-runner = "=0.4.1"
 [profile.test]
 opt-level = 1
 
+
+[features]
+default = []
+# Published mode0.3.1 requires Rust1.94; default Green remains Rust1.87.
+modal = ["dep:lamina-mode"]

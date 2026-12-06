@@ -96,7 +96,7 @@ impl Region {
     }
 }
 
-fn value_tensor<A: ScalarAlgebra<Scalar = C, Dimension = Ix0>>(
+pub(crate) fn value_tensor<A: ScalarAlgebra<Scalar = C, Dimension = Ix0>>(
     tensor: ConstitutiveTensor<A>,
 ) -> (Tensor3<C>, bool) {
     match tensor {
