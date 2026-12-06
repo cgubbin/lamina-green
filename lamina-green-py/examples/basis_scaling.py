@@ -33,6 +33,12 @@ def measure(count):
     started = time.perf_counter()
     result = batch.apply(q)
     apply_seconds = time.perf_counter()-started
+    gradient_seconds, gradient_bytes = None, None
+    if hasattr(batch, 'power_gradient_q_conjugate'):
+        started = time.perf_counter()
+        gradient = batch.power_gradient_q_conjugate(q)
+        gradient_seconds = time.perf_counter()-started
+        gradient_bytes = gradient.nbytes
     started = time.perf_counter()
     dense = batch.dense_kernel_ohm_m2()
     dense_seconds = time.perf_counter()-started
@@ -43,6 +49,7 @@ def measure(count):
     return dict(basis_size=count, coordinates=len(coordinates), prepare_seconds=prepare,
         projection_seconds=elapsed, projection_median_seconds=float(np.median(elapsed)),
         apply_seconds=apply_seconds, dense_seconds=dense_seconds,
+        gradient_seconds=gradient_seconds, gradient_array_bytes=gradient_bytes,
         factor_array_bytes=batch.T_ohm_m.nbytes+batch.W_per_ohm.nbytes,
         dense_array_bytes=dense.nbytes, process_peak_factor_bytes=rss_factor,
         process_peak_dense_bytes=rss_dense, dense_relative_error=error)
