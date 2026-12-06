@@ -16,7 +16,7 @@ include = ["/src/**/*.rs", "/examples/**/*.rs", "/tests/**/*", "/docs/**/*.md", 
 members = ["lamina-green-py"]
 
 [dependencies]
-lamina-core = "=0.2.4"
+lamina-core = "=0.2.5"
 lamina-mode = { version = "=0.3.1", default-features = false, optional = true }
 lamina-units = "=0.1.1"
 ndarray = "0.17.2"

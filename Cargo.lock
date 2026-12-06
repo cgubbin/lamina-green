@@ -77,9 +77,9 @@ dependencies = [
 
 [[package]]
 name = "lamina-core"
-version = "0.2.4"
+version = "0.2.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c965f8480791435e2ee7a79c56f6698f8b54134233fa36f78b7b089bb074ee07"
+checksum = "a0c12c9de96ffe63b976eb4f4fd5a9aad52d0c4dce717e25bb52fc0b99e06d0e"
 dependencies = [
  "itertools",
  "lamina-units",

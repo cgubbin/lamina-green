@@ -172,3 +172,8 @@ No alpha2 API changes for this assessment. Proposed implementations are additive
 ## Decisions requested at the next review
 
 Approve or amend: D08-first sequencing; dimensionless explicit-scale initial projection with sesquilinear L2 pairing and no dual fitting; optional modal feature rather than mandatory mode dependency; initial C05 finite-layer simple guided beta-pole support and separate analytic adapter. These are proposed choices, not unresolved assumptions silently delegated to implementation. Exact public names can be refined without changing these mathematical contracts. No production solver or IP-scope approval is requested.
+
+
+### C05 compiler qualification detail
+
+Default source and packaged archive retain Rust1.87. Optional modal provenance and its archive run on Rust1.94, matching published mode0.3.1. Package checker accepts explicit feature arguments rather than enabling the optional dependency on an unsupported default compiler. This changes qualification selection only, not numerical scope.

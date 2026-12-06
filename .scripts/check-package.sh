@@ -31,4 +31,4 @@ cd "$probe/$(basename "$archive" .crate)"
 export CARGO_TARGET_DIR="$probe/target"
 cargo metadata --locked --format-version 1 | python3 "$checker" registry
 profile=$(python3 -c 'import tomllib; p=tomllib.load(open("Cargo.toml","rb")); print("release-test" if "release-test" in p.get("profile", {}) else "release")')
-cargo test --locked --profile "$profile" --all-targets --all-features
+cargo test --locked --profile "$profile" --all-targets "$@"

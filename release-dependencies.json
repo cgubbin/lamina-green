@@ -3,7 +3,7 @@
   "package": "lamina-green",
   "siblings": {},
   "registry_requirements": {
-    "lamina-core": "=0.2.4",
+    "lamina-core": "=0.2.5",
     "lamina-units": "=0.1.1",
     "quad-rs": "=0.4.1"
   },

@@ -31,3 +31,8 @@ jobs:
           toolchain: "1.94.0"
       - name: Optional accepted-mode provenance qualification
         run: cargo test --locked -p lamina-green --features modal --all-targets
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Optional mode archive qualification on its supported compiler
+        run: bash .scripts/check-package.sh --features modal

@@ -1,6 +1,6 @@
 # Tasks
 
-Preparation alone did not authorise implementation. The subsequent user instruction “merge it. continue” authorises the recommended D08 group1, as announced; C05 remains behind its separate review/start gate. D08 was subsequently accepted and released asalpha3, and the user explicitly authorised bounded C05. C05 public-API probes reached task2.2's upstream-access gate:see expose-analytic-coupled-source-response and delivery/2026-12-06/modal-green. No C05 production task is complete. Preserve existing GREEN.C05 and REDUCE.D08 IDs. D08 and C05 have separate review gates; approval to start one does not remove the other's gate.
+Preparation alone did not authorise implementation. The subsequent user instruction “merge it. continue” authorises the recommended D08 group1, as announced; C05 remains behind its separate review/start gate. D08 was subsequently accepted and released asalpha3, and the user explicitly authorised bounded C05. C05 public-API probes reached task2.2's upstream-access gate:see expose-analytic-coupled-source-response and delivery/2026-12-06/modal-green. C05 physical candidate is implemented but remains unaccepted pending the published core left-null correction and final qualification. Analytic direct response task2.2 is complete; do not count the physical residue tasks as complete until all active regressions pass. Preserve existing GREEN.C05 and REDUCE.D08 IDs. D08 and C05 have separate review gates; approval to start one does not remove the other's gate.
 
 ## 1. D08 real-spectral value projection
 
