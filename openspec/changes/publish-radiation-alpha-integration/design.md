@@ -23,3 +23,7 @@ Initial crate/PyPI publisher ownership cannot be inferred from GitHub write acce
 ## Migration Plan
 
 Mode bridge PR/CI/integration and registry releases first; Green registry-only rebuild and standalone CI next, then approved alpha publication and public-index smoke. Preserve exact source/artifact tuples and resumable handoff. T05 follows publication under a separate OpenSpec change.
+
+## Approved compiler-support correction — 6 December
+
+Initial remote qualification reproduced a trellis-runner 0.4.1 build failure on Rust 1.85 (`usize::is_multiple_of`). The user explicitly approved declaring and testing Rust 1.87 rather than an upstream maintenance backport. This corrects an unpublished support claim; retain all numerical, source, extracted-crate and wheel gates. Green Rust CI now tests 1.87/stable; Python binding build minimum remains 1.94. Initial Python CI failed only because bridge 0.3.1 was not yet indexed; it is now published and checksum-verified. Preserve those failed runs as evidence.

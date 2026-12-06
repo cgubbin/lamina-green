@@ -22,6 +22,10 @@ reference. The package does not require a planar simulation grid or FFT layout.
 
 ## Rust
 
+The Rust library requires Rust 1.87 or later (the numerical runner dependency
+uses integer APIs stabilised in 1.87). Building Python bindings requires Rust
+1.94 or later; installing a prebuilt wheel requires no Rust toolchain.
+
 ```toml
 [dependencies]
 lamina-green = "=0.1.0-alpha.1"
