@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "lamina-green"
-version = "0.1.0a1"
+version = "0.1.0a2"
 description = "Continuous factorised radiation operators for layered electromagnetic media"
 readme = "README.md"
 requires-python = ">=3.10"

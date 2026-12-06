@@ -188,6 +188,48 @@ impl NativeSourceBasis {
             basis: SourceBasis::new(profiles).map_err(fail)?,
         })
     }
+    #[staticmethod]
+    fn from_segments(
+        py: Python<'_>,
+        knots: Vec<Vec<Py<PyBytes>>>,
+        values: Vec<Vec<Py<PyBytes>>>,
+    ) -> PyResult<Self> {
+        if knots.len() != values.len() {
+            return Err(PyValueError::new_err("source piece counts disagree"));
+        }
+        let mut profiles = Vec::new();
+        for (xs, ys) in knots.iter().zip(&values) {
+            if xs.len() != ys.len() {
+                return Err(PyValueError::new_err(
+                    "profile knot/value piece counts disagree",
+                ));
+            }
+            let mut pieces = Vec::new();
+            for (x, y) in xs.iter().zip(ys) {
+                let x = f64_values(x.bind(py).as_bytes())?;
+                let y = complex_values(y.bind(py).as_bytes())?;
+                if y.len()
+                    != x.len()
+                        .checked_mul(3)
+                        .ok_or_else(|| PyValueError::new_err("profile size overflow"))?
+                {
+                    return Err(PyValueError::new_err(
+                        "piece values must have shape (knots,3)",
+                    ));
+                }
+                pieces.push((
+                    x.into_iter()
+                        .map(|v| Length::centimetres(v * 100.))
+                        .collect(),
+                    y.chunks_exact(3).map(|v| [v[0], v[1], v[2]]).collect(),
+                ));
+            }
+            profiles.push(SourceProfile::piecewise_linear_segments(pieces).map_err(fail)?);
+        }
+        Ok(Self {
+            basis: SourceBasis::new(profiles).map_err(fail)?,
+        })
+    }
 }
 
 #[pyclass(frozen)]
@@ -429,6 +471,38 @@ impl NativeBatch {
                 py,
                 result.iter().flat_map(|r| r.exterior_power.channel_w_m2),
             ),
+        ))
+    }
+    fn gradient(
+        &self,
+        py: Python<'_>,
+        coefficients: &[u8],
+        channel_weights: &[u8],
+    ) -> PyResult<Py<PyBytes>> {
+        let q = complex_values(coefficients)?;
+        let weights = f64_values(channel_weights)?;
+        if self.output.len().checked_mul(self.basis_size) != Some(q.len())
+            || self.output.len().checked_mul(4) != Some(weights.len())
+        {
+            return Err(PyValueError::new_err(
+                "gradient requires q[K,N] and weights[K,4]",
+            ));
+        }
+        let values: Result<Vec<_>, _> = py.detach(|| {
+            self.output
+                .iter()
+                .enumerate()
+                .map(|(i, r)| {
+                    r.power_gradient_q_conjugate(
+                        &q[i * self.basis_size..(i + 1) * self.basis_size],
+                        std::array::from_fn(|c| weights[4 * i + c]),
+                    )
+                })
+                .collect()
+        });
+        Ok(complex_bytes(
+            py,
+            values.map_err(fail)?.into_iter().flatten(),
         ))
     }
     fn dense_bytes(&self, py: Python<'_>) -> PyResult<Py<PyBytes>> {

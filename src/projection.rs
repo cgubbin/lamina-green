@@ -88,6 +88,59 @@ impl SourceProfile {
             },
         )
     }
+    /// One source shape with ordered, nonoverlapping linear pieces and zero gaps.
+    /// Adjacent pieces may jump: Below selects the ending piece, Above the next.
+    // Each segment is the knots/values pair accepted by piecewise_linear.
+    #[allow(clippy::type_complexity)]
+    pub fn piecewise_linear_segments(
+        segments: Vec<(Vec<Length<f64>>, Vec<[C; 3]>)>,
+    ) -> Result<Self, DrivenError> {
+        if segments.is_empty() {
+            return Err(DrivenError::InvalidInput("source pieces must be nonempty"));
+        }
+        let pieces: Vec<_> = segments
+            .into_iter()
+            .map(|(knots, values)| Self::piecewise_linear(knots, values))
+            .collect::<Result<_, _>>()?;
+        if pieces
+            .windows(2)
+            .any(|p| p[0].support[1].as_centimetres() > p[1].support[0].as_centimetres())
+        {
+            return Err(DrivenError::InvalidInput(
+                "source pieces must be ordered and nonoverlapping",
+            ));
+        }
+        let support = [pieces[0].support[0], pieces.last().unwrap().support[1]];
+        let mut breaks: Vec<_> = pieces
+            .iter()
+            .flat_map(|p| p.breaks.iter().copied().chain(p.support))
+            .filter(|p| {
+                p.as_centimetres() > support[0].as_centimetres()
+                    && p.as_centimetres() < support[1].as_centimetres()
+            })
+            .collect();
+        breaks.sort_by(|a, b| a.as_centimetres().total_cmp(&b.as_centimetres()));
+        breaks.dedup_by(|a, b| a.as_centimetres() == b.as_centimetres());
+        let starts: Vec<_> = pieces
+            .iter()
+            .map(|p| p.support[0].as_centimetres())
+            .collect();
+        Self::new(support, breaks, move |z, side| {
+            let value = z.as_centimetres();
+            if !value.is_finite() {
+                return Err(DrivenError::InvalidInput("nonfinite profile coordinate"));
+            }
+            let n = starts.partition_point(|start| match side {
+                LimitSide::Below => *start < value,
+                LimitSide::Above => *start <= value,
+            });
+            if n == 0 {
+                return Ok([C::new(0., 0.); 3]);
+            }
+            (pieces[n - 1].sample)(z, side)
+        })
+    }
+
     /// Interpret this shape as a Fourier volume current at unit coefficient 1 A.
     pub fn unit_current(&self) -> VerticalCurrent<'_> {
         VerticalCurrent {
@@ -228,6 +281,37 @@ impl ProjectedRadiation {
             exterior_power,
         })
     }
+    /// Fixed-kernel dP/dq* for real weighted channel power, in V m².
+    /// dP = 2 Re(dq† gradient); no dense source Jacobian or kernel is formed.
+    pub fn power_gradient_q_conjugate(
+        &self,
+        q_fourier_a: &[C],
+        channel_weights: [f64; 4],
+    ) -> Result<Vec<C>, DrivenError> {
+        if !channel_weights.iter().all(|w| w.is_finite()) {
+            return Err(DrivenError::InvalidInput(
+                "finite real channel objective weights required",
+            ));
+        }
+        let response = self.apply(q_fourier_a)?;
+        let mut gradient = Vec::with_capacity(self.basis_size);
+        for j in 0..self.basis_size {
+            let value: C = (0..4)
+                .map(|c| {
+                    self.t[c * self.basis_size + j].conj()
+                        * self.weights[c]
+                        * channel_weights[c]
+                        * response.amplitudes_v_m[c]
+                })
+                .sum();
+            if !value.re.is_finite() || !value.im.is_finite() {
+                return Err(DrivenError::NonFiniteResult);
+            }
+            gradient.push(value);
+        }
+        Ok(gradient)
+    }
+
     /// Optional row-major R = T† W T in ohm m². Explicit O(N²) storage/cost.
     pub fn dense_kernel_ohm_m2(&self) -> Result<Vec<C>, ProjectionError> {
         let size = self

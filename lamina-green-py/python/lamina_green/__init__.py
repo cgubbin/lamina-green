@@ -11,7 +11,7 @@ import numpy as np
 import lamina
 from . import _native
 
-__version__ = "0.1.0a1"
+__version__ = "0.1.0a2"
 RadiationError = _native.RadiationError
 BatchEvaluationError = _native.BatchEvaluationError
 CHANNEL_ORDER = ("lower_TE", "lower_TM", "upper_TE", "upper_TM")
@@ -19,6 +19,8 @@ ACCOUNTING = "lower_upper_propagating_exteriors_only"
 
 def _array(value, dtype, shape=None):
     """Immutable owned bytes backing; restoring writeability is intentionally refused."""
+    if np.dtype(dtype).kind == "f" and np.iscomplexobj(value):
+        raise ValueError("real coordinate/weight arrays cannot contain complex values")
     a = np.ascontiguousarray(value, dtype=dtype)
     if shape is not None and a.shape != shape:
         raise ValueError(f"expected shape {shape}, got {a.shape}")
@@ -45,18 +47,41 @@ class SourceProfile:
         object.__setattr__(self, "values", values)
 
 @dataclass(frozen=True, eq=False)
+class PiecewiseSourceProfile:
+    """One dimensionless source with directed jumps and zero gaps between pieces."""
+    segments: Sequence[SourceProfile]
+    provenance: object = None
+
+    def __post_init__(self):
+        from .vertical import _freeze
+        pieces = tuple(self.segments)
+        if not pieces or not all(isinstance(p, SourceProfile) for p in pieces):
+            raise ValueError("segments must be nonempty SourceProfile objects")
+        if any(a.z_m[-1] > b.z_m[0] for a, b in zip(pieces[:-1], pieces[1:])):
+            raise ValueError("segments must be ordered and nonoverlapping")
+        object.__setattr__(self, "segments", pieces)
+        object.__setattr__(self, "provenance", _freeze(dict(self.provenance or {})))
+
+@dataclass(frozen=True, eq=False)
 class SourceBasis:
     """Ordered source shapes; no independence, orthogonality or modal completeness assumed."""
-    profiles: Sequence[SourceProfile]
+    profiles: Sequence[SourceProfile | PiecewiseSourceProfile]
     _native: object = field(init=False, repr=False)
 
     def __post_init__(self):
         profiles = tuple(self.profiles)
-        if not profiles or not all(isinstance(p, SourceProfile) for p in profiles):
-            raise ValueError("profiles must be a nonempty sequence of SourceProfile objects")
+        if not profiles or not all(isinstance(p, (SourceProfile, PiecewiseSourceProfile)) for p in profiles):
+            raise ValueError("profiles must be nonempty simple/piecewise source profiles")
         object.__setattr__(self, "profiles", profiles)
-        object.__setattr__(self, "_native", _native.NativeSourceBasis(
-            [p.z_m.tobytes() for p in profiles], [p.values.tobytes() for p in profiles]))
+        if all(isinstance(p, SourceProfile) for p in profiles):
+            native = _native.NativeSourceBasis(
+                [p.z_m.tobytes() for p in profiles], [p.values.tobytes() for p in profiles])
+        else:
+            pieces = [p.segments if isinstance(p, PiecewiseSourceProfile) else (p,) for p in profiles]
+            native = _native.NativeSourceBasis.from_segments(
+                [[p.z_m.tobytes() for p in source] for source in pieces],
+                [[p.values.tobytes() for p in source] for source in pieces])
+        object.__setattr__(self, "_native", native)
 
     def __len__(self):
         return len(self.profiles)
@@ -97,10 +122,15 @@ class RadiationStack:
             raise RadiationError("radiation operators currently require open exterior terminations")
         if not hasattr(stack, "constitutive_tensors"):
             raise RadiationError("a compatible lamina-py sampling-bridge build is required; see the alpha compatibility manifest")
+        if np.iscomplexobj(wavelength_m):
+            raise ValueError("wavelength_m must be real")
         wavelength = float(wavelength_m)
         epsilon, mu, isotropic = stack.constitutive_tensors(wavelength)
         thickness = np.asarray([layer.thickness_m for layer in stack.layers], dtype=np.float64)
-        planes = tuple(float(v) for v in reference_planes_m)
+        plane_values = tuple(reference_planes_m)
+        if any(np.iscomplexobj(v) for v in plane_values):
+            raise ValueError("reference planes must be real")
+        planes = tuple(float(v) for v in plane_values)
         if len(planes) != 2:
             raise ValueError("reference_planes_m must contain lower and upper positions")
         backend = str(backend).lower()
@@ -202,6 +232,66 @@ class RadiationBatch:
         k, _, n = self.T_ohm_m.shape
         return np.frombuffer(self._native.dense_bytes(), dtype=np.complex128).reshape(k,n,n)
 
-__all__ = ["SourceProfile", "SourceBasis", "QuadratureSettings", "RadiationStack",
+    def power_gradient_q_conjugate(self, q_fourier_a, *, channel_weights=None):
+        """Fixed-kernel dP/dq* in V m²; dP=2 Re(dq†g), per coordinate.
+
+        Real channel weights may encode a caller's objective. Returned shape is
+        (K,N), including when q[N] broadcasts: sum over K for a shared variable,
+        with the caller's spectral weights. No parameter/basis derivative or
+        dense kernel is constructed.
+        """
+        k, _, n = self.T_ohm_m.shape
+        q = np.asarray(q_fourier_a, dtype=np.complex128)
+        if q.shape == (n,):
+            q = np.broadcast_to(q, (k, n))
+        if q.shape != (k, n):
+            raise ValueError("source coefficients must have shape (K,N) or (N,)")
+        w = np.ones((k, 4)) if channel_weights is None else _array(channel_weights, np.float64)
+        if w.shape == (4,):
+            w = np.broadcast_to(w, (k, 4))
+        if w.shape != (k, 4) or not np.isfinite(w).all():
+            raise ValueError("finite channel weights must have shape (K,4) or (4,)")
+        data = self._native.gradient(np.ascontiguousarray(q).tobytes(), np.ascontiguousarray(w).tobytes())
+        return np.frombuffer(data, dtype=np.complex128).reshape(k, n)
+
+@dataclass(frozen=True)
+class SourceConversion:
+    basis: SourceBasis
+    reference_current_a_per_m2: float
+    tabulation_evidence: tuple
+
+
+def source_basis_from_currents(currents, *, reference_current_a_per_m2, points_per_interval=33):
+    """Explicitly tabulate physical currents, preserving one source column each.
+
+    Multiply dimensionless planar envelope Fourier transforms (m²) by the same
+    reference current density to obtain qhat (A). Evidence is in physical A/m²;
+    it is an interpolation indicator, distinct from native quadrature estimates.
+    """
+    from .vertical import ProfileKind, VerticalProfile, VerticalBasis, BasisRole, _real_scalar
+    scale = _real_scalar(reference_current_a_per_m2, "reference_current_a_per_m2", positive=True)
+    if isinstance(currents, VerticalBasis):
+        if currents.role is not BasisRole.SOURCE:
+            raise ValueError("radiation conversion requires the explicit SOURCE basis role")
+        currents = currents.profiles
+    currents = tuple(currents)
+    if not currents or not all(isinstance(p, VerticalProfile) and p.kind is ProfileKind.ELECTRIC_CURRENT for p in currents):
+        raise TypeError("source conversion requires nonempty electric-current profiles")
+    shapes, evidence = [], []
+    for current in currents:
+        sampled, diagnostic = current.tabulate(points_per_interval=points_per_interval)
+        with np.errstate(over="raise", invalid="raise", divide="raise"):
+            pieces = tuple(SourceProfile(z, value/scale) for z, value in sampled.pieces)
+        shapes.append(PiecewiseSourceProfile(pieces, provenance={
+            "current": dict(current.provenance), "reference_context": dict(current.reference_context),
+            "reference_current_a_per_m2": scale}))
+        evidence.append(diagnostic)
+    return SourceConversion(SourceBasis(shapes), scale, tuple(evidence))
+
+
+from .vertical import ProfileKind, BasisRole, VerticalProfile, SampledProfile, ModeProfile, PermittivityContrast, VerticalBasis, TabulationEvidence
+
+__all__ = ["SourceProfile", "PiecewiseSourceProfile", "SourceBasis", "QuadratureSettings", "RadiationStack",
     "RadiationBatch", "RadiationResult", "RadiationError", "BatchEvaluationError",
-    "CHANNEL_ORDER", "ACCOUNTING"]
+    "CHANNEL_ORDER", "ACCOUNTING", "ProfileKind", "BasisRole", "VerticalProfile", "SampledProfile",
+    "ModeProfile", "PermittivityContrast", "VerticalBasis", "TabulationEvidence", "SourceConversion", "source_basis_from_currents"]

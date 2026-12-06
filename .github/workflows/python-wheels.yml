@@ -52,6 +52,8 @@ jobs:
           python -m pytest -q lamina-green-py/tests
           python lamina-green-py/examples/separable_gaussian.py --output "$RUNNER_TEMP/gaussian.json"
           python lamina-green-py/examples/basis_scaling.py --output "$RUNNER_TEMP/scaling.json"
+          python lamina-green-py/examples/continuous_sources.py --output "$RUNNER_TEMP/continuous-sources.json"
+          python lamina-green-py/examples/travelling_window.py --output "$RUNNER_TEMP/travelling-window.json"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -60,3 +62,5 @@ jobs:
             ${{ runner.temp }}/python-environment.txt
             ${{ runner.temp }}/gaussian.json
             ${{ runner.temp }}/scaling.json
+            ${{ runner.temp }}/continuous-sources.json
+            ${{ runner.temp }}/travelling-window.json
