@@ -10,10 +10,10 @@ currents. It does not replace a device solver or provide self-consistent back-ac
 | Registry | Package | Version | Purpose |
 |---|---|---|---|
 | PyPI | `lamina-py` | `0.3.1` | Existing stack/material and continuous mode API; import `lamina` |
-| PyPI | `lamina-green` | `0.1.0a1` | Factorised exterior radiation; import `lamina_green` |
+| PyPI | `lamina-green` | `0.1.0a2` | Factorised exterior radiation; import `lamina_green` |
 | crates.io | `lamina-core` | `0.2.3` | Planar electromagnetic backends |
 | crates.io | `lamina-mode` | `0.3.1` | Continuous modes, fields and normalisation |
-| crates.io | `lamina-green` | `0.1.0-alpha.1` | Continuous driven, Green and radiation operators |
+| crates.io | `lamina-green` | `0.1.0-alpha.2` | Continuous driven, Green and radiation operators |
 | crates.io | `lamina-units` | `0.1.1` | Shared Rust physical units |
 | crates.io | `quad-rs` | `0.4.1` | Continuous vertical quadrature |
 
@@ -23,7 +23,7 @@ Use a fresh environment. This exact installation was tested with CPython 3.13:
 python3.13 -m venv lamina-integration
 . lamina-integration/bin/activate
 python -m pip install --index-url https://pypi.org/simple --only-binary=:all: \
-  'lamina-py==0.3.1' 'lamina-green==0.1.0a1' 'numpy==2.5.5'
+  'lamina-py==0.3.1' 'lamina-green==0.1.0a2' 'numpy==2.5.5'
 python -m pip check
 ```
 
@@ -39,7 +39,7 @@ Rust 1.94. Installing Rust packages is unnecessary for a Python consumer.
 Download and run the public example:
 
 ```sh
-curl -fLO https://raw.githubusercontent.com/cgubbin/lamina-green/docs/released-radiation-integration/lamina-green-py/examples/slab_mode_radiation.py
+curl -fLO https://raw.githubusercontent.com/cgubbin/lamina-green/lamina-green-py-v0.1.0a2/lamina-green-py/examples/slab_mode_radiation.py
 python slab_mode_radiation.py --output slab-result.json
 ```
 
@@ -216,16 +216,15 @@ this explicit complex convention into the external framework's cotangent
 convention. Differentiation through masks, sampled field reconstruction, planar
 FFTs/integration and discrete solver evolution belongs to the consumer. This is
 not an implemented physical-parameter adjoint or a total derivative through a
-changing source basis. Comprehensive derivative and profile-helper APIs are not
-part of this alpha release.
+changing source basis. Comprehensive physical-parameter derivatives are not part of this alpha release. Fixed-kernel source gradients and continuous profile helpers are available as described below.
 
 ## Validation and interpretation
 
-- Green: 56 retained Rust tests on Rust 1.87/stable and extracted registry-only
+- Green: 58 retained Rust tests on Rust 1.87/stable and extracted registry-only
   crates. Existing homogeneous/interface/tensor/source/Green/flux references are
   retained; no scientific tolerance was relaxed.
 - Python: both published wheel matrices pass. A fresh environment containing
-  only public-index artifacts passes 431 combined mode/bridge/radiation tests.
+  only public-index artifacts passes 446 combined mode/bridge/radiation tests.
 - Independent Gaussian/Fresnel/profile-integral and Fourier controls verify direct,
   projected, factorised and dense power, complex basis changes, both light cones,
   and vertical/spectral refinement. Spectral order12→16 changes the synthetic
@@ -234,10 +233,10 @@ part of this alpha release.
   path. Its profile refinement is an approximation check, not a rigorous bound.
 
 Public runs: [mode bridge publication](https://github.com/cgubbin/lamina-mode/actions/runs/47629324326),
-[Green full qualification](https://github.com/cgubbin/lamina-green/actions/runs/47631177810),
-[Green Python publication](https://github.com/cgubbin/lamina-green/actions/runs/47631443913).
+[Green full qualification](https://github.com/cgubbin/lamina-green/actions/runs/47659773854),
+[Green Python publication](https://github.com/cgubbin/lamina-green/actions/runs/47659773682).
 Published Rust/Python Green source commit:
-`4e90879269d312df8509b3cd945a94fdbb2607d8`.
+`fc34a06f47f3b64e627a643c94cb3b2315819442`.
 
 Separate three questions: correctness of Lamina's continuous operator, accuracy
 of the reconstructed current, and accuracy of the resulting device estimate.
@@ -254,8 +253,15 @@ normalisations, compare direct and factorised powers, refine vertical profiles
 and spectral integration, and test straight-guide/window limits before device
 claims. Add weak perturbations before strong scattering or mode conversion.
 
-Targeted continuous profile/contrast/current helpers, conditioning diagnostics and
-a checked fixed-kernel source-gradient API are subsequent T05 work. They must be
-identified by a new released version before being treated as available. Physical
-operator derivatives, general projected Green operators and self-consistent
-reduced solvers remain separate work; no FDTD-specific integration is supplied.
+Continuous profile/contrast/current helpers, finite-window L2 conditioning diagnostics and a checked fixed-kernel source-gradient API are released in alpha2. See [the continuous profile guide](T05_PROFILES.md) for actual signatures, shapes and executable consumer code. The mode adapter accepts GuidedBasis; no new QNM normalisation is implied. Source tabulation remains explicit and approximate.
+
+Run the multi-reference current and coherent-radiation example:
+
+```sh
+curl -fLO https://raw.githubusercontent.com/cgubbin/lamina-green/lamina-green-py-v0.1.0a2/lamina-green-py/examples/continuous_sources.py
+python continuous_sources.py --output continuous-sources.json
+```
+
+The fixed-kernel derivative is `batch.power_gradient_q_conjugate(q_hat, channel_weights=None)`, returning complex128 `(K,N)` in V m². For real channel weights, `dP=2 Re(dq†g)`. A shared q vector broadcasts without automatically summing gradients over spectral coordinates; apply the caller's integration weights and sum explicitly. Kernel, physical-parameter and basis derivatives are not supplied.
+
+Physical operator derivatives, modal Green residues, general projected Green operators and self-consistent reduced solvers remain separate work. No FDTD-specific integration is supplied.

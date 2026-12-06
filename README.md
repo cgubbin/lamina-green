@@ -12,7 +12,7 @@ requires positive lossless isotropic media. Unsupported cases fail explicitly.
 ## Python
 
 ```sh
-python -m pip install 'lamina-py==0.3.1' 'lamina-green==0.1.0a1'
+python -m pip install 'lamina-py==0.3.1' 'lamina-green==0.1.0a2'
 ```
 
 See [the Python guide](lamina-green-py/README.md) for the complete API, units,
@@ -28,12 +28,12 @@ uses integer APIs stabilised in 1.87). Building Python bindings requires Rust
 
 ```toml
 [dependencies]
-lamina-green = "=0.1.0-alpha.1"
+lamina-green = "=0.1.0-alpha.2"
 lamina-core = "=0.2.3"
 ```
 
 `DrivenProblem::new(stack, omega, [kx,ky])?.compile(backend)?` constructs a
-continuous background over an existing core stack. Use `point_source` for fields,
+continuous background over an existing core stack. Use `electric_point` for fields,
 `spectral_green` for the electric dyad, and `outgoing_channels` for complex exterior
 amplitudes and flux-weighted power. Fixed-frequency `prepare()` snapshots reuse
 material sampling across caller-supplied coordinates. `SourceBasis` projects owned
@@ -76,3 +76,5 @@ solvers are not provided. Exact thresholds and unresolved poles fail explicitly.
 
 MIT OR Apache-2.0. Independently reproducible public, analytic and synthetic
 validation only; no proprietary solver, geometry or data are required.
+
+Continuous mode-derived profiles, tensor contrast and equivalent currents are described in [the profile guide](docs/T05_PROFILES.md). [The external integration handoff](docs/EXTERNAL_INTEGRATION.md) records released versions and conventions.
