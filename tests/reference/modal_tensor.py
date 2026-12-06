@@ -107,7 +107,7 @@ def main():
     print('independent tensor roots', roots, 'selected', beta)
     path = Path(__file__).resolve().parents[1]/'fixtures'/'modal_tensor.csv'
     with path.open('w', newline='') as stream:
-        writer = csv.writer(stream)
+        writer = csv.writer(stream, lineterminator="\n")
         writer.writerow(['k0_per_m', 'beta_real_per_m', 'beta_imag_per_m', 'source_m',
                          'observer_m', 'row', 'column', 'real', 'imag'])
         for observer in [0.0017, 0.0047]:

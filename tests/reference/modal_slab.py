@@ -72,7 +72,7 @@ def residue(beta, tm, source, observer, h):
 def main():
     output = Path(__file__).resolve().parents[1]/'fixtures'/'modal_slab.csv'
     with output.open('w', newline='') as stream:
-        writer = csv.writer(stream)
+        writer = csv.writer(stream, lineterminator="\n")
         writer.writerow(['polarisation', 'k0_per_m', 'beta_per_m', 'width_m',
                          'source_m', 'observer_m', 'row', 'column', 'real', 'imag'])
         for tm in (False, True):
