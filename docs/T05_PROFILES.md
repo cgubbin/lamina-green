@@ -1,6 +1,6 @@
 # Continuous fields, contrast and radiation
 
-This page describes the **unpublished T05 candidate**, Rust `0.1.0-alpha.2` / Python `0.1.0a2`. For the released alpha1 interface, see [the external integration guide](EXTERNAL_INTEGRATION.md). Installable alpha1 does not contain these profile helpers.
+These profile helpers are released in Rust `0.1.0-alpha.2` / Python `0.1.0a2`. See [the external integration guide](EXTERNAL_INTEGRATION.md) for installation and the complete physical conventions. Alpha1 does not contain these helpers.
 
 ## From a slab field to a current
 
@@ -81,7 +81,7 @@ P=q^\dagger Rq,\qquad g=\frac{\partial P}{\partial q^*}=T^\dagger W(Tq),\qquad d
 
 `l2_reconstruction_residual(target, coefficients, *, support_m, points_per_interval=17)` evaluates supplied coefficients. Relative residual is unavailable when the reference norm is zero. Neither diagnostic proves physical or spectral completeness.
 
-The candidate retains 58 Rust tests and passes 446 combined mode/Green Python tests locally. Targeted tests cover all four planar backends on supported backgrounds, directed interfaces, gaps, tensor currents, scale covariance, multi-reference profiles and independent complex directional derivatives. Transfer backends retain their existing thick/evanescent conditioning limitations; the API does not make transfer products stable outside their support envelope.
+The release retains 58 Rust tests and passes 446 combined mode/Green Python tests locally. Targeted tests cover all four planar backends on supported backgrounds, directed interfaces, gaps, tensor currents, scale covariance, multi-reference profiles and independent complex directional derivatives. Transfer backends retain their existing thick/evanescent conditioning limitations; the API does not make transfer products stable outside their support envelope.
 
 [travelling_window.py](../lamina-green-py/examples/travelling_window.py) compares an analytic Gaussian planar Fourier transform with independent quadrature and refines upper/lower light-cone integration. A travelling carrier outside both light cones has finite-window radiation that vanishes as the Gaussian window widens. This is a prescribed-source benchmark, not proof of a self-consistent waveguide loss model. Its isotropic rotational shortcut is independently checked and is not an anisotropic backend implementation.
 
