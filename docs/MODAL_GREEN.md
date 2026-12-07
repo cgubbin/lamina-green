@@ -1,7 +1,7 @@
 # Physical modal Green residues
 
-Candidate implementation contract; this functionality is not part of released
-alpha3. Direct and projected Green evaluation remain independent references.
+Introduced in Rust0.1.0-alpha.4 / Python0.1.0a4. This functionality is absent
+from alpha3. Direct and projected Green evaluation remain independent references.
 
 ## Conventions and physical source
 
