@@ -1,6 +1,6 @@
 # Common physical residue factors
 
-**Candidate P01 API, not part of published alpha4/a4.** The physical point residue and direct projected Green operators remain independent references. Company integration continues to use the qualified alpha3/a3 workflow.
+**Candidate P01 API, not part of published alpha4/a4.** The physical point residue and direct projected Green operators remain independent references.
 
 An isolated simple pole has one outgoing physical field pattern. Its electric Green residue therefore separates into an observation column and a source coupling row:
 

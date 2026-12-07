@@ -26,4 +26,4 @@ None: accepted point/modal and direct D08 APIs remain reference contracts. Any f
 
 ## Impact
 
-Future lamina-green and Python additions, optionally reusing mode provenance. Core changes only if a concrete missing common-reference operation is demonstrated. No mandatory mode dependency, caller grids, new normalisation, production integral solver or company-specific data. Non-pole construction acceleration stays in existing investigate-projected-green-acceleration.
+Future lamina-green and Python additions, optionally reusing mode provenance. Core changes only if a concrete missing common-reference operation is demonstrated. No mandatory mode dependency, caller grids, new normalisation, production integral solver or non-public data. Non-pole construction acceleration stays in existing investigate-projected-green-acceleration.

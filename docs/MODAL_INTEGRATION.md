@@ -1,6 +1,6 @@
 # Physical modal Green integration — alpha4/a4
 
-This document describes the additive physical simple-pole API. The company radiation integration baseline remains [alpha3/a3](EXTERNAL_INTEGRATION.md); that workflow does not depend on modal residues, projected residues or acceleration. Use the alpha3 guide unchanged until a specific external workflow is independently qualified on alpha4.
+This guide describes the physical simple-pole API. The [standalone radiation example](EXTERNAL_INTEGRATION.md) documents continuous profiles, Fourier conventions and exterior power calculations. Radiation evaluation does not require modal residues or projected modal operators.
 
 ## Exact package tuple
 
@@ -76,4 +76,4 @@ No general leaky/frequency-pole contract, coincident/interface/exterior pole sou
 
 ## External integration sequence
 
-Continue using the alpha3 guide for mode-derived currents, factorised radiation T/W, D08 direct projection, caller-owned FFT/quadrature and fixed-kernel source gradients. Adopt the a4 modal API only for a separately validated generic pole task. It does not replace D08 or provide accelerated projected construction. C05-P01–P05 and non-pole acceleration are future work; company consumers must not depend on them. Device-level current reconstruction accuracy remains the external consumer's responsibility.
+Use the continuous-profile and radiation APIs for mode-derived currents, factorised radiation T/W, D08 direct projection and fixed-kernel source gradients. The caller supplies planar Fourier amplitudes and integration weights. The modal API supports the isolated pole tasks described above. Projected modal residues and acceleration are not part of this release. Device-level field reconstruction accuracy remains a separate validation task.
