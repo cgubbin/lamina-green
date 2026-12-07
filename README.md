@@ -12,7 +12,7 @@ requires positive lossless isotropic media. Unsupported cases fail explicitly.
 ## Python
 
 ```sh
-python -m pip install 'lamina-py==0.3.1' 'lamina-green==0.1.0a3'
+python -m pip install 'lamina-py==0.3.1' 'lamina-green==0.1.0a4'
 ```
 
 See [the Python guide](lamina-green-py/README.md) for the complete API, units,
@@ -28,8 +28,8 @@ uses integer APIs stabilised in 1.87). Building Python bindings requires Rust
 
 ```toml
 [dependencies]
-lamina-green = "=0.1.0-alpha.3"
-lamina-core = "=0.2.3"
+lamina-green = "=0.1.0-alpha.4"
+lamina-core = "=0.2.5"
 ```
 
 `DrivenProblem::new(stack, omega, [kx,ky])?.compile(backend)?` constructs a
@@ -80,3 +80,9 @@ validation only; no proprietary solver, geometry or data are required.
 Continuous mode-derived profiles, tensor contrast and equivalent currents are described in [the profile guide](docs/T05_PROFILES.md). [The external integration handoff](docs/EXTERNAL_INTEGRATION.md) records released versions and conventions.
 
 [Electric Green projection](docs/PROJECTED_GREEN.md) is released in alpha3, including distinct source/observation profiles, cached matrix application and coefficient-specific actions.
+
+[Physical modal Green residues](docs/MODAL_GREEN.md), introduced in alpha4, use a separate fixed-frequency local analytic adapter with explicit simple-pole evidence. The optional `modal` feature requires Rust1.94; direct/radiation default features remain Rust1.87.
+
+The [company integration handoff](docs/EXTERNAL_INTEGRATION.md) retains the qualified alpha3/a3 baseline. Publication of alpha4 does not by itself promote that external workflow.
+
+The [alpha4 modal integration guide](docs/MODAL_INTEGRATION.md) gives exact signatures, a standalone physical pole example, units and supported limitations.

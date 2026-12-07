@@ -1,7 +1,7 @@
 # Physical modal Green residues
 
-Candidate implementation contract; this functionality is not part of released
-alpha3. Direct and projected Green evaluation remain independent references.
+Introduced in Rust0.1.0-alpha.4 / Python0.1.0a4. This functionality is absent
+from alpha3. Direct and projected Green evaluation remain independent references.
 
 ## Conventions and physical source
 
@@ -191,8 +191,8 @@ scattering path in thick evanescent/nonnormal structures. Isolated pole residues
 are not a field-space completeness statement or a replacement for direct G.
 Independent scalar Wronskians and separately assembled tensor Maxwell/Taylor
 propagators provide value, contour and scale tests. Passing a subset of fixtures
-is not release qualification; this candidate remains unreleased pending the
-bounded scientific review and all package/compiler/wheel gates.
+is not release qualification; the bounded scientific review and package/compiler/wheel gates are recorded
+with the release evidence. This API is introduced in alpha4/a4.
 
 ### Projection and analytic pairing decisions for the next tranche
 
