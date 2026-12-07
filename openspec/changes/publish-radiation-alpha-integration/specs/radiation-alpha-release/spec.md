@@ -14,7 +14,7 @@ A standalone example SHALL compute a continuous slab mode, obtain vectorial elec
 
 #### Scenario: Clean external integration
 - **WHEN** an external user installs the exact released versions in a clean environment
-- **THEN** the executable example uses public APIs only, with no repository paths, company schema, planar grid abstraction or hidden local dependencies.
+- **THEN** the executable example uses public APIs only, with no repository paths, application-specific schema, planar grid abstraction or hidden local dependencies.
 
 ### Requirement: Explicit external release blockers
 Unavailable initial publisher registration or failed gates SHALL be reported accurately. Local wheels SHALL NOT be described as publicly released artifacts.

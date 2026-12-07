@@ -12,7 +12,7 @@ See proposal.md. Source baseline is accepted Green PR6 d4205d84e51dc9c3cc72fc17b
 
 ## Goals / Non-Goals
 
-Support continuous fixed-profile modal projection and a testable direct remainder with explicit physical factors and eligibility. No variable-dependent observation dual, exterior/interface pole extension, general leaky/QNM pole extension, production solver, physical derivatives, compression or non-pole acceleration in these packages. No new default mode dependency. Preserve company alpha3 integration independently.
+Support continuous fixed-profile modal projection and a testable direct remainder with explicit physical factors and eligibility. No variable-dependent observation dual, exterior/interface pole extension, general leaky/QNM pole extension, production solver, physical derivatives, compression or non-pole acceleration in these packages. No new default mode dependency. Preserve external consumer alpha3 integration independently.
 
 ## Decisions
 
@@ -52,4 +52,4 @@ Depth nodes or ill-conditioned pivots -> explicit anchor evidence/refusal and re
 
 ## Migration Plan
 
-All additions remain separately gated and additive. Implement one package at a time after explicit approval; preserve accepted point/direct/radiation APIs and a mode-free default. Do not claim publication or company support until that exact artifact/workflow is independently tested. Planning estimates at8–12h/week oversight: P01 about1 week/high, P02 about0.5–1 week/medium, P03 about1–2 weeks/medium, P04 about1 week/medium, P05 about1–2 weeks/high, plus review/contingency. These are oversight-capacity estimates, not machine-time commitments. No implementation in this tranche.
+All additions remain separately gated and additive. Implement one package at a time after explicit approval; preserve accepted point/direct/radiation APIs and a mode-free default. Do not claim publication or integration support until that exact artifact/workflow is independently tested. Planning estimates at8–12h/week oversight: P01 about1 week/high, P02 about0.5–1 week/medium, P03 about1–2 weeks/medium, P04 about1 week/medium, P05 about1–2 weeks/high, plus review/contingency. These are oversight-capacity estimates, not machine-time commitments. No implementation in this tranche.

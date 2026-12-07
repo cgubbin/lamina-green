@@ -29,4 +29,4 @@ The user authorised the morning projected-residue continuation on7 December2026.
 
 ## Boundaries
 
-No production FFT-VIE/GF-SIEM/coupled FDTD, general modal summation, differentiation, variable-dependent analytic observation dual or non-pole acceleration. Acceleration remains the separate investigate-projected-green-acceleration work package. Do not make this future functionality a company-agent dependency.
+No production FFT-VIE/GF-SIEM/coupled FDTD, general modal summation, differentiation, variable-dependent analytic observation dual or non-pole acceleration. Acceleration remains the separate investigate-projected-green-acceleration work package. Do not make this future functionality a integration-agent dependency.

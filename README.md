@@ -83,6 +83,6 @@ Continuous mode-derived profiles, tensor contrast and equivalent currents are de
 
 [Physical modal Green residues](docs/MODAL_GREEN.md), introduced in alpha4, use a separate fixed-frequency local analytic adapter with explicit simple-pole evidence. The optional `modal` feature requires Rust1.94; direct/radiation default features remain Rust1.87.
 
-The [company integration handoff](docs/EXTERNAL_INTEGRATION.md) retains the qualified alpha3/a3 baseline. Publication of alpha4 does not by itself promote that external workflow.
+The [standalone radiation example](docs/EXTERNAL_INTEGRATION.md) documents continuous profiles, Fourier conventions and exterior power calculations.
 
 The [alpha4 modal integration guide](docs/MODAL_INTEGRATION.md) gives exact signatures, a standalone physical pole example, units and supported limitations.
