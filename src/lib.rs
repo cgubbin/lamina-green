@@ -82,5 +82,7 @@ impl<M> DrivenProblem<M> {
 
 mod modal_green;
 pub use modal_green::{
-    ElectricGreenResidue, GuidedBetaGreen, LayerPoint, LocalAnalyticAssumption, ModalGreenError,
+    ElectricGreenResidue, FactorisedElectricResidue, GuidedBetaGreen, LayerPoint,
+    LocalAnalyticAssumption, ModalGreenError, PhysicalResidueFactor, PhysicalResidueFactors,
+    ResidueFactorError, ResidueFactorReference, ResidueFactorRole,
 };

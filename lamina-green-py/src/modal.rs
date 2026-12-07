@@ -10,7 +10,8 @@ use lamina_core::{
 };
 use lamina_green::{
     AngularFrequency, GuidedBetaGreen, LayerPoint, Length, LocalAnalyticAssumption,
-    ModalGreenError, PlanarBackend,
+    ModalGreenError, PhysicalResidueFactor, PhysicalResidueFactors, PlanarBackend,
+    ResidueFactorError, ResidueFactorReference,
 };
 use pyo3::{
     create_exception,
@@ -292,10 +293,123 @@ impl NativeModalGreen {
             (evidence.denominator.re, evidence.denominator.im),
         ))
     }
+    #[pyo3(signature = (beta, source, observer, component, local_count))]
+    fn residue_factors(
+        &self,
+        py: Python<'_>,
+        beta: (f64, f64),
+        source: (usize, f64),
+        observer: (usize, f64),
+        component: (usize, usize),
+        local_count: Option<usize>,
+    ) -> PyResult<NativePhysicalResidueFactors> {
+        let order = local_count.map_or(CoupledPoleOrder::Unresolved, CoupledPoleOrder::Count);
+        let factors = py
+            .detach(|| {
+                self.operator.residue_factors(
+                    C::new(beta.0, beta.1),
+                    order,
+                    ResidueFactorReference {
+                        source: point(source),
+                        observer: point(observer),
+                        component: [component.0, component.1],
+                    },
+                )
+            })
+            .map_err(|e| factor_failure(py, e))?;
+        Ok(NativePhysicalResidueFactors { factors })
+    }
+}
+
+type FactorWire = (Py<PyBytes>, (f64, f64, f64), (f64, f64));
+fn factor_wire(py: Python<'_>, factor: PhysicalResidueFactor) -> FactorWire {
+    let e = factor.core_evidence;
+    (
+        complex_bytes(py, factor.values),
+        (
+            e.relative_boundary_defect,
+            e.second_singular_ratio,
+            e.relative_transversality,
+        ),
+        (e.denominator.re, e.denominator.im),
+    )
+}
+fn factor_failure(py: Python<'_>, error: ResidueFactorError) -> PyErr {
+    if let ResidueFactorError::Modal(error) = error {
+        return failure(py, error);
+    }
+    let exception = ModalGreenFailure::new_err(error.to_string());
+    let value = exception.value(py);
+    let kind = match error {
+        ResidueFactorError::UnresolvedReference {
+            relative_pivot,
+            minimum,
+        } => {
+            let _ = value.setattr("relative_pivot", relative_pivot);
+            let _ = value.setattr("minimum", minimum);
+            "factor_reference"
+        }
+        ResidueFactorError::UnresolvedStateReference { margin, minimum } => {
+            let _ = value.setattr("state_pivot_margin", margin);
+            let _ = value.setattr("minimum", minimum);
+            "factor_reference"
+        }
+        ResidueFactorError::NotRankOne(_) => "factor_rank",
+        _ => "numerics",
+    };
+    let _ = value.setattr("kind", kind);
+    exception
+}
+#[pyclass(frozen)]
+struct NativePhysicalResidueFactors {
+    factors: PhysicalResidueFactors<AnalyticalMaterialRegion<C>>,
+}
+#[pymethods]
+impl NativePhysicalResidueFactors {
+    fn diagnostics(&self) -> (f64, f64, f64) {
+        (
+            self.factors.relative_pivot(),
+            self.factors.state_pivot_margin(),
+            self.factors.rank_one_defect(),
+        )
+    }
+    fn observation(&self, py: Python<'_>, at: (usize, f64)) -> PyResult<FactorWire> {
+        let f = py
+            .detach(|| self.factors.observation(point(at)))
+            .map_err(|e| factor_failure(py, e))?;
+        Ok(factor_wire(py, f))
+    }
+    fn source(&self, py: Python<'_>, at: (usize, f64)) -> PyResult<FactorWire> {
+        let f = py
+            .detach(|| self.factors.source(point(at)))
+            .map_err(|e| factor_failure(py, e))?;
+        Ok(factor_wire(py, f))
+    }
+    #[allow(clippy::type_complexity)] // Two bulk matrices and two checked vector/evidence records.
+    fn residue(
+        &self,
+        py: Python<'_>,
+        source: (usize, f64),
+        observer: (usize, f64),
+    ) -> PyResult<(Py<PyBytes>, Py<PyBytes>, FactorWire, FactorWire)> {
+        let r = py
+            .detach(|| self.factors.residue(point(source), point(observer)))
+            .map_err(|e| factor_failure(py, e))?;
+        Ok((
+            complex_bytes(py, r.green_residue.into_iter().flatten()),
+            complex_bytes(
+                py,
+                r.current_response_residue_ohm_per_m.into_iter().flatten(),
+            ),
+            factor_wire(py, r.source),
+            factor_wire(py, r.observation),
+        ))
+    }
 }
 
 pub(super) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add("ModalGreenFailure", m.py().get_type::<ModalGreenFailure>())?;
     m.add_class::<NativeModalGreen>()?;
+    m.add_class::<NativePhysicalResidueFactors>()?;
     Ok(())
 }

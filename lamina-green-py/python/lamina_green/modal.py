@@ -1,6 +1,6 @@
 """Fixed-frequency physical electric Green residues on a local guided beta sheet.
 
-Candidate API. Beta is signed kx, ky=0. Coordinates and arrays use SI units.
+Beta is signed kx, ky=0. Coordinates and arrays use SI units.
 No modal discovery, complete expansion, or frequency derivative is implied.
 """
 from dataclasses import dataclass, field
@@ -166,12 +166,116 @@ class GuidedBetaGreen:
         """
         if not isinstance(source, LayerPoint) or not isinstance(observer, LayerPoint):
             raise TypeError("source and observer must be LayerPoint values")
-        if local_count is not None:
-            if isinstance(local_count, (bool, np.bool_)) or not isinstance(local_count, (int, np.integer)) or local_count < 0:
-                raise ValueError("local_count must be a nonnegative integer or None")
-            local_count = int(local_count)
+        local_count = _local_count(local_count)
         g, response, diagnostics, denominator = self._native.residue(
             _beta(beta_per_m), source._tuple(), observer._tuple(), local_count)
         evidence = SimplePoleEvidence(*diagnostics, complex(*denominator))
         return ElectricGreenResidue(complex(beta_per_m), self.k0_per_m, source, observer,
             _matrix(g), _matrix(response), evidence, local_count)
+
+
+    def residue_factors(self, beta_per_m, *, reference_source, reference_observer,
+                        reference_component, local_count):
+        """Common physical pivot chart; component=(electric row,current column).
+
+        No adaptive reference selection, local phase alignment, power normalisation
+        or coincident physical-residue extension is performed.
+        """
+        if not isinstance(reference_source, LayerPoint) or not isinstance(reference_observer, LayerPoint):
+            raise TypeError("reference points must be LayerPoint values")
+        component = tuple(reference_component)
+        if len(component) != 2 or any(isinstance(v, (bool, np.bool_)) or
+                not isinstance(v, (int, np.integer)) or v < 0 or v >= 3 for v in component):
+            raise ValueError("reference_component must contain two integers in 0..3")
+        component = tuple(map(int, component))
+        count = _local_count(local_count)
+        native = self._native.residue_factors(_beta(beta_per_m), reference_source._tuple(),
+            reference_observer._tuple(), component, count)
+        result = object.__new__(PhysicalResidueFactors)
+        relative, state_margin, rank_defect = native.diagnostics()
+        for name, value in dict(beta_per_m=complex(beta_per_m), k0_per_m=self.k0_per_m,
+                reference_source=reference_source, reference_observer=reference_observer,
+                reference_component=component, local_count=count, relative_pivot=relative,
+                state_pivot_margin=state_margin, rank_one_defect=rank_defect, _native=native).items():
+            object.__setattr__(result, name, value)
+        return result
+
+
+def _local_count(value):
+    if value is None:
+        return None
+    if isinstance(value, (bool, np.bool_)) or not isinstance(value, (int, np.integer)) or value < 0:
+        raise ValueError("local_count must be a nonnegative integer or None")
+    return int(value)
+
+
+class ResidueFactorRole(Enum):
+    SOURCE = "source"
+    OBSERVATION = "observation"
+
+
+@dataclass(frozen=True, eq=False)
+class PhysicalResidueFactor:
+    point: LayerPoint
+    role: ResidueFactorRole
+    values: np.ndarray
+    evidence: SimplePoleEvidence
+
+
+def _factor_sample(wire, point, role):
+    values, diagnostics, denominator = wire
+    return PhysicalResidueFactor(point, role, np.frombuffer(values, dtype=np.complex128),
+        SimplePoleEvidence(*diagnostics, complex(*denominator)))
+
+
+@dataclass(frozen=True, eq=False)
+class FactorisedElectricResidue:
+    beta_per_m: complex
+    k0_per_m: float
+    green_residue: np.ndarray
+    current_response_residue_ohm_per_m: np.ndarray
+    source: PhysicalResidueFactor
+    observation: PhysicalResidueFactor
+
+
+@dataclass(frozen=True, eq=False, init=False)
+class PhysicalResidueFactors:
+    """Fixed-pole physical R=u v^T with dimensionless factors and explicit chart.
+
+    u=R(z,s0)[:,j]/R(o0,s0)[i,j], v=R(o0,s)[i,:]. This is an electric
+    component convention, not power/L2/resolvent normalisation. Source contraction
+    is linear, without conjugation. Factor sampling still costs one core pole
+    operation per point; no projected/basis acceleration is claimed by this API.
+    """
+    beta_per_m: complex
+    k0_per_m: float
+    reference_source: LayerPoint
+    reference_observer: LayerPoint
+    reference_component: tuple
+    local_count: int
+    relative_pivot: float
+    state_pivot_margin: float
+    rank_one_defect: float
+    _native: object = field(repr=False)
+
+    def __init__(self):
+        raise TypeError("construct through GuidedBetaGreen.residue_factors")
+
+    def source(self, point):
+        if not isinstance(point, LayerPoint):
+            raise TypeError("point must be a LayerPoint")
+        return _factor_sample(self._native.source(point._tuple()), point, ResidueFactorRole.SOURCE)
+
+    def observation(self, point):
+        if not isinstance(point, LayerPoint):
+            raise TypeError("point must be a LayerPoint")
+        return _factor_sample(self._native.observation(point._tuple()), point, ResidueFactorRole.OBSERVATION)
+
+    def residue(self, *, source, observer):
+        """Reconstruct a distinct-interior residue; coincident pairs are unsupported."""
+        if not isinstance(source, LayerPoint) or not isinstance(observer, LayerPoint):
+            raise TypeError("source and observer must be LayerPoint values")
+        g, h, s, o = self._native.residue(source._tuple(), observer._tuple())
+        return FactorisedElectricResidue(self.beta_per_m, self.k0_per_m, _matrix(g), _matrix(h),
+            _factor_sample(s, source, ResidueFactorRole.SOURCE),
+            _factor_sample(o, observer, ResidueFactorRole.OBSERVATION))
