@@ -5,7 +5,7 @@ The user authorised the morning projected-residue continuation on7 December2026.
 ## 1. C05-P01 — Common physical residue factors
 
 - [x] 1.1 Establish a single-reference factor contract or checked physical pivot construction using accepted core/Green APIs; implement only the minimum demonstrated extension and retain original point matrices as independent references.
-- [ ] 1.2 Qualify all9 cross-depth components, complex gauge/reference changes, field nodes and conditioning refusals against scalar/tensor point residues at the design budgets; report cost/units/API and stop for P01 review.
+- [x] 1.2 Qualify all9 cross-depth components, complex gauge/reference changes, field nodes and conditioning refusals against scalar/tensor point residues at the design budgets; report cost/units/API and stop for P01 review.
 
 ## 2. C05-P02 — Coincident interior residue limits (independent of P01)
 
