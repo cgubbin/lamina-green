@@ -8,7 +8,7 @@ the external device or feed radiation back into its fields.
 ## Installation
 
 ```sh
-python -m pip install 'lamina-py==0.3.1' 'lamina-green==0.1.0a3'
+python -m pip install 'lamina-py==0.3.1' 'lamina-green==0.1.0a4'
 ```
 
 Use `--pre` if asking pip to discover the latest prerelease instead of specifying

@@ -191,8 +191,8 @@ scattering path in thick evanescent/nonnormal structures. Isolated pole residues
 are not a field-space completeness statement or a replacement for direct G.
 Independent scalar Wronskians and separately assembled tensor Maxwell/Taylor
 propagators provide value, contour and scale tests. Passing a subset of fixtures
-is not release qualification; this candidate remains unreleased pending the
-bounded scientific review and all package/compiler/wheel gates.
+is not release qualification; the bounded scientific review and package/compiler/wheel gates are recorded
+with the release evidence. This API is introduced in alpha4/a4.
 
 ### Projection and analytic pairing decisions for the next tranche
 
