@@ -79,3 +79,8 @@ impl<M> DrivenProblem<M> {
         self.parallel_per_m
     }
 }
+
+mod modal_green;
+pub use modal_green::{
+    ElectricGreenResidue, GuidedBetaGreen, LayerPoint, LocalAnalyticAssumption, ModalGreenError,
+};

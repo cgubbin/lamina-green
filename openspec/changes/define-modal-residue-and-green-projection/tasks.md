@@ -1,6 +1,6 @@
 # Tasks
 
-Preparation alone did not authorise implementation. The subsequent user instruction “merge it. continue” authorises the recommended D08 group1, as announced; C05 remains behind its separate review/start gate. Preserve existing GREEN.C05 and REDUCE.D08 IDs. D08 and C05 have separate review gates; approval to start one does not remove the other's gate.
+Preparation alone did not authorise implementation. The subsequent user instruction “merge it. continue” authorises the recommended D08 group1, as announced; C05 remains behind its separate review/start gate. D08 was subsequently accepted and released asalpha3, and the user explicitly authorised bounded C05. C05 public-API probes reached task2.2's upstream-access gate:see expose-analytic-coupled-source-response and delivery/2026-12-06/modal-green. C05 physical candidate is implemented but remains unaccepted pending the published core left-null correction and final qualification. Analytic direct response task2.2 is complete; do not count the physical residue tasks as complete until all active regressions pass. Preserve existing GREEN.C05 and REDUCE.D08 IDs. D08 and C05 have separate review gates; approval to start one does not remove the other's gate.
 
 ## 1. D08 real-spectral value projection
 
@@ -13,7 +13,7 @@ Preparation alone did not authorise implementation. The subsequent user instruct
 ## 2. C05 bounded analytic simple-pole adapter
 
 - [ ] 2.1 Adapt existing core coupled residue and scalar normalisation to physical electric-current source and observation maps at finite-layer simple guided beta poles; independently verify sign, longitudinal fields, cm/SI residue conversion and complex gauge covariance, and document the initial support envelope.
-- [ ] 2.2 Add a separate bounded analytic direct-response path using existing core jets/branches for independent contour validation; verify analytic constitutive/exterior derivatives and explicit branch/cutoff failures without changing real direct/radiation APIs. If public access is insufficient, stop and propose only the demonstrated upstream extension.
+- [x] 2.2 Add a separate bounded analytic direct-response path using existing core jets/branches for independent contour validation; verify analytic constitutive/exterior derivatives and explicit branch/cutoff failures without changing real direct/radiation APIs. If public access is insufficient, stop and propose only the demonstrated upstream extension.
 - [ ] 2.3 Add optional modal provenance/order integration, preserving the local analytic declaration and held variable; verify Count!=1, double-zero, geometric degeneracy and rank-loss refusals, mode-free default Rust resolution and direct Python operation without modal discovery; document actual signatures.
 - [ ] 2.4 Validate near-pole limits and independently refined two-radius contours against the physical residue; include scalar TE/TM plus one nondegenerate coupled guided fixture, sign/conjugation/unit/source-map negative controls and scaled/absolute budgets; record costs and deliver the C05 review report, then stop for acceptance.
 
