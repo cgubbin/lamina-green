@@ -320,3 +320,6 @@ __all__ += ["ObservationBasis", "ObservationConversion", "observation_basis_from
 
 from .modal import (GuidedBetaGreen, LayerPoint, LocalAnalyticAssumption,
     AnalyticElectricDyad, ElectricGreenResidue, SimplePoleEvidence, ModalGreenFailure)
+
+from .modal import (PhysicalResidueFactors, PhysicalResidueFactor, FactorisedElectricResidue, ResidueFactorRole)
+__all__ += ["PhysicalResidueFactors", "PhysicalResidueFactor", "FactorisedElectricResidue", "ResidueFactorRole"]

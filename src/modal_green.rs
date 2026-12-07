@@ -665,3 +665,9 @@ mod tests {
         assert!(difference.sqrt() > 1.);
     }
 }
+
+mod factors;
+pub use factors::{
+    FactorisedElectricResidue, PhysicalResidueFactor, PhysicalResidueFactors, ResidueFactorError,
+    ResidueFactorReference, ResidueFactorRole,
+};
