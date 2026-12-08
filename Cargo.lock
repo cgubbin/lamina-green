@@ -77,9 +77,9 @@ dependencies = [
 
 [[package]]
 name = "lamina-core"
-version = "0.2.5"
+version = "0.2.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a0c12c9de96ffe63b976eb4f4fd5a9aad52d0c4dce717e25bb52fc0b99e06d0e"
+checksum = "d28666d0ca218030c0ebed3663dbc45d39c38cc0326f43a8a7e08948cd13683e"
 dependencies = [
  "itertools",
  "lamina-units",
@@ -92,7 +92,7 @@ dependencies = [
 
 [[package]]
 name = "lamina-green"
-version = "0.1.0-alpha.4"
+version = "0.1.0-alpha.5"
 dependencies = [
  "lamina-core",
  "lamina-mode",
@@ -107,7 +107,7 @@ dependencies = [
 
 [[package]]
 name = "lamina-green-py"
-version = "0.1.0-alpha.4"
+version = "0.1.0-alpha.5"
 dependencies = [
  "lamina-core",
  "lamina-green",
@@ -116,9 +116,9 @@ dependencies = [
 
 [[package]]
 name = "lamina-mode"
-version = "0.3.1"
+version = "0.4.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d21d83ad957075add0650b586d7179a9008c4857da986a9363564103c1a1017e"
+checksum = "e44aa701a43f845ae593fd8ac75d3ecc64676e9631ced723609a01cc1deb41f3"
 dependencies = [
  "argloc",
  "lamina-core",

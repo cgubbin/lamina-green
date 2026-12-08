@@ -4,13 +4,13 @@ This guide describes the physical simple-pole API. The [standalone radiation exa
 
 ## Exact package tuple
 
-Python `lamina-green==0.1.0a4`, `lamina-py==0.3.1` (imports `lamina_green`, `lamina`), NumPy>=1.24. The Linux x86_64 manylinux2014 abi3 wheel is tested on CPython3.10/3.13; installing it requires no Rust. No other platform is claimed here. Rust `lamina-green = "=0.1.0-alpha.4"`, registry core`=0.2.5`, units`=0.1.1`, quad-rs`=0.4.1`; optional mode`=0.3.1`. Default Rust minimum1.87, optional `modal` and building Python bindings1.94.
+Python `lamina-green==0.1.0a5`, `lamina-py==0.4.0` (imports `lamina_green`, `lamina`), NumPy>=1.24. The Linux x86_64 manylinux2014 abi3 wheel is tested on CPython3.10/3.13; installing it requires no Rust. No other platform is claimed here. Rust `lamina-green = "=0.1.0-alpha.5"`, registry core`=0.2.6`, units`=0.1.1`, quad-rs`=0.4.1`; optional mode`=0.4.0`. Default Rust minimum1.87, optional `modal` and building Python bindings1.94.
 
 ```sh
 python3 -m venv lamina-modal
 . lamina-modal/bin/activate
 python -m pip install --index-url https://pypi.org/simple --only-binary=:all: \
-    'lamina-green==0.1.0a4' 'lamina-py==0.3.1'
+    'lamina-green==0.1.0a5' 'lamina-py==0.4.0'
 python -m pip check
 ```
 

@@ -12,7 +12,7 @@ requires positive lossless isotropic media. Unsupported cases fail explicitly.
 ## Python
 
 ```sh
-python -m pip install 'lamina-py==0.3.1' 'lamina-green==0.1.0a4'
+python -m pip install 'lamina-py==0.4.0' 'lamina-green==0.1.0a5'
 ```
 
 See [the Python guide](lamina-green-py/README.md) for the complete API, units,
@@ -28,8 +28,8 @@ uses integer APIs stabilised in 1.87). Building Python bindings requires Rust
 
 ```toml
 [dependencies]
-lamina-green = "=0.1.0-alpha.4"
-lamina-core = "=0.2.5"
+lamina-green = "=0.1.0-alpha.5"
+lamina-core = "=0.2.6"
 ```
 
 `DrivenProblem::new(stack, omega, [kx,ky])?.compile(backend)?` constructs a
@@ -86,3 +86,6 @@ Continuous mode-derived profiles, tensor contrast and equivalent currents are de
 The [standalone radiation example](docs/EXTERNAL_INTEGRATION.md) documents continuous profiles, Fourier conventions and exterior power calculations.
 
 The [alpha4 modal integration guide](docs/MODAL_INTEGRATION.md) gives exact signatures, a standalone physical pole example, units and supported limitations.
+
+See [mode compatibility](docs/MODE_COMPATIBILITY.md) for weakly leaky finite-distance
+profiles, exact package versions and the distinction from leakage qualification.
