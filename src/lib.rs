@@ -86,3 +86,9 @@ pub use modal_green::{
     LocalAnalyticAssumption, ModalGreenError, PhysicalResidueFactor, PhysicalResidueFactors,
     ResidueFactorError, ResidueFactorReference, ResidueFactorRole,
 };
+
+pub use modal_green::{
+    FixedProfileAssumption, FixedResidueProjection, ProjectedResidueReference,
+    ResidueIntegralControls, ResidueProjectionError, ResidueProjectionEvidence,
+    ResidueProjectionQuadrature,
+};

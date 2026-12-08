@@ -52,6 +52,7 @@ jobs:
           python -m pytest -q lamina-green-py/tests
           python lamina-green-py/examples/finite_distance_current.py > "$RUNNER_TEMP/finite-distance-current.json"
           python lamina-green-py/examples/coincident_residue.py > "$RUNNER_TEMP/coincident-residue.json"
+          python lamina-green-py/examples/projected_residue.py > "$RUNNER_TEMP/projected-residue.json"
           python lamina-green-py/examples/common_residue_factors.py > "$RUNNER_TEMP/common-residue-factors.json"
           python lamina-green-py/examples/modal_residue.py > "$RUNNER_TEMP/modal-residue.json"
           python lamina-green-py/examples/separable_gaussian.py --output "$RUNNER_TEMP/gaussian.json"
@@ -74,3 +75,4 @@ jobs:
             ${{ runner.temp }}/common-residue-factors.json
             ${{ runner.temp }}/finite-distance-current.json
             ${{ runner.temp }}/coincident-residue.json
+            ${{ runner.temp }}/projected-residue.json

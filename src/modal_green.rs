@@ -706,3 +706,10 @@ pub use factors::{
     FactorisedElectricResidue, PhysicalResidueFactor, PhysicalResidueFactors, ResidueFactorError,
     ResidueFactorReference, ResidueFactorRole,
 };
+
+mod projected;
+pub use projected::{
+    FixedProfileAssumption, FixedResidueProjection, ProjectedResidueReference,
+    ResidueIntegralControls, ResidueProjectionError, ResidueProjectionEvidence,
+    ResidueProjectionQuadrature,
+};

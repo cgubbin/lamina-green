@@ -323,3 +323,8 @@ from .modal import (GuidedBetaGreen, LayerPoint, LocalAnalyticAssumption,
 
 from .modal import (PhysicalResidueFactors, PhysicalResidueFactor, FactorisedElectricResidue, ResidueFactorRole)
 __all__ += ["PhysicalResidueFactors", "PhysicalResidueFactor", "FactorisedElectricResidue", "ResidueFactorRole"]
+
+from .modal import (FixedProfileAssumption, ResidueIntegralSettings, ResidueProjectionSettings,
+    ProjectedResidueReference, ResidueProjectionEvidence)
+__all__ += ["FixedProfileAssumption", "ResidueIntegralSettings", "ResidueProjectionSettings",
+    "ProjectedResidueReference", "ResidueProjectionEvidence"]

@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased — P02 candidate (alpha6/a6)
+## Unreleased — P03 candidate (alpha7/a7)
+
+Add independent nested weak projection of physical guided-beta residues between distinct fixed source and observation collections. Preserve explicit sesquilinear pairing, SI units, separate quadrature controls, interface splits and failure evidence. This reference does not use separated residue factors and does not implement pole subtraction or non-pole acceleration.
+
+## 0.1.0-alpha.6 / Python 0.1.0a6
 
 Add explicit regular coincident-interior modal residue evaluation in Rust and Python, including reconstruction through accepted common physical factors. Preserve the complete off-pole coincidence refusal and separate longitudinal contact distribution. Qualify scalar and tensor all-component references, four directed depth limits, optical scaling, signed reciprocity and degeneracy failures. No interface/exterior extension, general leaky poles, projected residues or remainder acceleration.
 

@@ -17,6 +17,9 @@ pub struct ObservationProfile {
     shape: SourceProfile,
 }
 impl ObservationProfile {
+    pub(crate) fn dimensionless_shape(&self) -> &SourceProfile {
+        &self.shape
+    }
     /// Explicit role conversion of an already dimensionless shape. No normalisation.
     pub fn from_dimensionless_shape(shape: SourceProfile) -> Self {
         Self { shape }
@@ -75,6 +78,9 @@ pub struct ObservationBasis {
     profiles: Vec<ObservationProfile>,
 }
 impl ObservationBasis {
+    pub(crate) fn profiles(&self) -> &[ObservationProfile] {
+        &self.profiles
+    }
     pub fn new(profiles: Vec<ObservationProfile>) -> Result<Self, DrivenError> {
         if profiles.is_empty() {
             return Err(DrivenError::InvalidInput(
