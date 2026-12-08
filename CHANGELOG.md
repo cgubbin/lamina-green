@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased — P02 candidate (alpha6/a6)
+
+Add explicit regular coincident-interior modal residue evaluation in Rust and Python, including reconstruction through accepted common physical factors. Preserve the complete off-pole coincidence refusal and separate longitudinal contact distribution. Qualify scalar and tensor all-component references, four directed depth limits, optical scaling, signed reciprocity and degeneracy failures. No interface/exterior extension, general leaky poles, projected residues or remainder acceleration.
+
 ## 0.1.0-alpha.5 / Python 0.1.0a5
 
 Qualify core0.2.6, optional Rust mode0.4.0 and Python lamina-py>=0.4.0,<0.5 so finite-distance SOI fields can be used without dependency overrides. Numerical Green/radiation implementations and direct-path material support are unchanged. Publish the already accepted common physical residue-factor API from P01, retaining independent point references and explicit node/conditioning failures. Coincident residues, projected modal residues and remainder acceleration remain unavailable. Default Rust1.87 and optional modal/binding Rust1.94 remain unchanged; older alpha3/alpha4 artifacts retain their own documented dependencies.

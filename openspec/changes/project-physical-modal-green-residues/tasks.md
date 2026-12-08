@@ -9,8 +9,8 @@ The user authorised the morning projected-residue continuation on7 December2026.
 
 ## 2. C05-P02 — Coincident interior residue limits (independent of P01)
 
-- [ ] 2.1 Derive supported directed interior residue limits and compare independent scalar closed forms and source/observer-side shrinking sequences; separate analytic contact and preserve interface/exterior refusals.
-- [ ] 2.2 Expose only qualified interior limits with tests for zero entries, nonzero longitudinal coupling and unresolved-limit failures; report evidence/support restrictions and stop for P02 review.
+- [x] 2.1 Derive supported directed interior residue limits and compare independent scalar closed forms and source/observer-side shrinking sequences; separate analytic contact and preserve interface/exterior refusals.
+- [x] 2.2 Expose only qualified interior limits with tests for zero entries, nonzero longitudinal coupling and unresolved-limit failures; report evidence/support restrictions and stop for P02 review.
 
 ## 3. C05-P03 — Direct fixed-profile quadrature reference (requires P02 for overlap)
 
