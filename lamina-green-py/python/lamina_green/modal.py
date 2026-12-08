@@ -119,7 +119,9 @@ class GuidedBetaGreen:
     """Reusable fixed-frequency snapshot of an existing lamina.Stack.
 
     Initial support: Transfer4/Scatter4, tensor interiors, positive real isotropic
-    evanescent exteriors, distinct finite-layer interior points. Exterior roots
+    evanescent exteriors and strict finite-layer interior points. Off-pole and
+    legacy residue calls require distinct points; regular coincident residues
+    use the explicit coincident_residue method. Exterior roots
     and their beta derivatives share one anchored local analytic formula.
     Recreate after changing the stack or frequency. No frequency continuation of
     the snapshot or frequency/material derivative is exposed.
@@ -174,12 +176,29 @@ class GuidedBetaGreen:
             _matrix(g), _matrix(response), evidence, local_count)
 
 
+    def coincident_residue(self, beta_per_m, *, point, local_count):
+        """Unique regular interior modal residue, not the complete Green distribution.
+
+        The analytic fixed-frequency longitudinal contact has zero beta residue.
+        Both directed source/observer limits agree; no epsilon averaging or
+        off-pole coincident trace is implied. Existing simple-pole eligibility,
+        strict finite-layer interiors and local sheet assumptions still apply.
+        """
+        if not isinstance(point, LayerPoint):
+            raise TypeError("point must be a LayerPoint")
+        count = _local_count(local_count)
+        g, h, diagnostics, denominator = self._native.coincident_residue(
+            _beta(beta_per_m), point._tuple(), count)
+        return ElectricGreenResidue(complex(beta_per_m), self.k0_per_m,
+            point, point, _matrix(g), _matrix(h),
+            SimplePoleEvidence(*diagnostics, complex(*denominator)), count)
+
     def residue_factors(self, beta_per_m, *, reference_source, reference_observer,
                         reference_component, local_count):
         """Common physical pivot chart; component=(electric row,current column).
 
-        No adaptive reference selection, local phase alignment, power normalisation
-        or coincident physical-residue extension is performed.
+        No adaptive reference selection, local phase alignment or power normalisation
+        is performed. Qualified coincidence uses the explicit coincident_residue method.
         """
         if not isinstance(reference_source, LayerPoint) or not isinstance(reference_observer, LayerPoint):
             raise TypeError("reference points must be LayerPoint values")
@@ -272,10 +291,20 @@ class PhysicalResidueFactors:
         return _factor_sample(self._native.observation(point._tuple()), point, ResidueFactorRole.OBSERVATION)
 
     def residue(self, *, source, observer):
-        """Reconstruct a distinct-interior residue; coincident pairs are unsupported."""
+        """Distinct-interior residue; use coincident_residue for the regular diagonal."""
         if not isinstance(source, LayerPoint) or not isinstance(observer, LayerPoint):
             raise TypeError("source and observer must be LayerPoint values")
         g, h, s, o = self._native.residue(source._tuple(), observer._tuple())
         return FactorisedElectricResidue(self.beta_per_m, self.k0_per_m, _matrix(g), _matrix(h),
             _factor_sample(s, source, ResidueFactorRole.SOURCE),
             _factor_sample(o, observer, ResidueFactorRole.OBSERVATION))
+
+
+    def coincident_residue(self, point):
+        """Reconstruct the qualified regular coincident interior pole coefficient."""
+        if not isinstance(point, LayerPoint):
+            raise TypeError("point must be a LayerPoint")
+        g, h, s, o = self._native.coincident_residue(point._tuple())
+        return FactorisedElectricResidue(self.beta_per_m, self.k0_per_m, _matrix(g), _matrix(h),
+            _factor_sample(s, point, ResidueFactorRole.SOURCE),
+            _factor_sample(o, point, ResidueFactorRole.OBSERVATION))
