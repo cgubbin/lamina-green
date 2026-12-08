@@ -1,6 +1,6 @@
 # Common physical residue factors
 
-**Candidate P01 API, not part of published alpha4/a4.** The physical point residue and direct projected Green operators remain independent references.
+**Introduced in Rust0.1.0-alpha.5/Python0.1.0a5 after P01 acceptance.** The physical point residue and direct projected Green operators remain independent references.
 
 An isolated simple pole has one outgoing physical field pattern. Its electric Green residue therefore separates into an observation column and a source coupling row:
 
@@ -16,7 +16,7 @@ $$u(z)=\frac{R(z,s_0)_{:j}}{p},\qquad v(s)^T=R(o_0,s)_{i:}.$$
 
 For a rank-one kernel the cross identity gives $R(z,s)=u(z)v(s)^T$, and $u_i(o_0)=1$. This is an exact physical component convention. It does not align independently computed SVD phases. Every point residue used in these ratios is itself invariant under the local left/right matching gauges. Changing a reference changes the two factors by reciprocal global scalars, leaving the operator unchanged.
 
-Core0.2.5's existing matching and physical source/reconstruction maps are reused. Full electric current coupling, including longitudinal current, remains in $v$; full electric-field reconstruction remains in $u$. There is no second Maxwell generator or new material representation.
+Core0.2.6's existing matching and physical source/reconstruction maps are reused. Full electric current coupling, including longitudinal current, remains in $v$; full electric-field reconstruction remains in $u$. There is no second Maxwell generator or new material representation.
 
 ### Conditioning
 

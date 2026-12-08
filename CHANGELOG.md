@@ -1,8 +1,12 @@
 # Changelog
 
+## 0.1.0-alpha.5 / Python 0.1.0a5
+
+Qualify core0.2.6, optional Rust mode0.4.0 and Python lamina-py>=0.4.0,<0.5 so finite-distance SOI fields can be used without dependency overrides. Numerical Green/radiation implementations and direct-path material support are unchanged. Publish the already accepted common physical residue-factor API from P01, retaining independent point references and explicit node/conditioning failures. Coincident residues, projected modal residues and remainder acceleration remain unavailable. Default Rust1.87 and optional modal/binding Rust1.94 remain unchanged; older alpha3/alpha4 artifacts retain their own documented dependencies.
+
 ## 0.1.0-alpha.4 / Python 0.1.0a4
 
-Add fixed-real-frequency physical electric Green responses and isolated simple guided-beta pole residues, including longitudinal source/reconstruction maps, explicit local outgoing-sheet assumptions, SI residue-coordinate conversion and separate analytic contact terms. Both scalar and full-tensor interior stacks use coupled Transfer4/Scatter4. Modal provenance is optional and direct radiation remains mode-free. Independent scalar/tensor contour, near-pole, gauge, reciprocity and optical ULP validation; registry-only core0.2.5 includes the accepted coupled null-space correction. Default Rust1.87, optional modal Rust1.94, Python3.10/3.13 Linux x86_64 wheels. Coincident/interface/exterior residue coordinates, projected residues, general derivatives and modal sums remain unsupported. Company integration baseline remains alpha3/a3 pending independent workflow qualification.
+Add fixed-real-frequency physical electric Green responses and isolated simple guided-beta pole residues, including longitudinal source/reconstruction maps, explicit local outgoing-sheet assumptions, SI residue-coordinate conversion and separate analytic contact terms. Both scalar and full-tensor interior stacks use coupled Transfer4/Scatter4. Modal provenance is optional and direct radiation remains mode-free. Independent scalar/tensor contour, near-pole, gauge, reciprocity and optical ULP validation; registry-only core0.2.5 includes the accepted coupled null-space correction. Default Rust1.87, optional modal Rust1.94, Python3.10/3.13 Linux x86_64 wheels. Coincident/interface/exterior residue coordinates, projected residues, general derivatives and modal sums remain unsupported. Standalone integration reference remains alpha3/a3 pending independent workflow qualification.
 
 
 ## 0.1.0-alpha.3 / Python 0.1.0a3

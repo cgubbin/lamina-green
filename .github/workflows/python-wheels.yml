@@ -42,7 +42,7 @@ jobs:
       - name: Install published dependencies and the built wheel in a fresh environment
         run: |
           python -m venv "$RUNNER_TEMP/venv"
-          "$RUNNER_TEMP/venv/bin/pip" install dist/*.whl 'lamina-py==0.3.1' pytest
+          "$RUNNER_TEMP/venv/bin/pip" install dist/*.whl 'lamina-py==0.4.0' pytest
           "$RUNNER_TEMP/venv/bin/pip" check
           "$RUNNER_TEMP/venv/bin/pip" freeze > "$RUNNER_TEMP/python-environment.txt"
       - name: Exercise arrays and independent physical reference without Rust on PATH
@@ -50,6 +50,7 @@ jobs:
           export PATH="$RUNNER_TEMP/venv/bin:/usr/bin:/bin"
           if command -v cargo || command -v rustc; then exit 1; fi
           python -m pytest -q lamina-green-py/tests
+          python lamina-green-py/examples/finite_distance_current.py > "$RUNNER_TEMP/finite-distance-current.json"
           python lamina-green-py/examples/common_residue_factors.py > "$RUNNER_TEMP/common-residue-factors.json"
           python lamina-green-py/examples/modal_residue.py > "$RUNNER_TEMP/modal-residue.json"
           python lamina-green-py/examples/separable_gaussian.py --output "$RUNNER_TEMP/gaussian.json"
@@ -70,3 +71,4 @@ jobs:
             ${{ runner.temp }}/projected-green.json
             ${{ runner.temp }}/modal-residue.json
             ${{ runner.temp }}/common-residue-factors.json
+            ${{ runner.temp }}/finite-distance-current.json
