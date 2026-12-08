@@ -293,6 +293,40 @@ impl NativeModalGreen {
             (evidence.denominator.re, evidence.denominator.im),
         ))
     }
+    #[allow(clippy::type_complexity)] // Existing residue wire, qualified diagonal value.
+    #[pyo3(signature = (beta, at, local_count))]
+    fn coincident_residue(
+        &self,
+        py: Python<'_>,
+        beta: (f64, f64),
+        at: (usize, f64),
+        local_count: Option<usize>,
+    ) -> PyResult<(Py<PyBytes>, Py<PyBytes>, (f64, f64, f64), (f64, f64))> {
+        let order = local_count.map_or(CoupledPoleOrder::Unresolved, CoupledPoleOrder::Count);
+        let result = py
+            .detach(|| {
+                self.operator
+                    .coincident_residue(C::new(beta.0, beta.1), order, point(at))
+            })
+            .map_err(|e| failure(py, e))?;
+        let evidence = result.core_evidence;
+        Ok((
+            complex_bytes(py, result.green_residue.into_iter().flatten()),
+            complex_bytes(
+                py,
+                result
+                    .current_response_residue_ohm_per_m
+                    .into_iter()
+                    .flatten(),
+            ),
+            (
+                evidence.relative_boundary_defect,
+                evidence.second_singular_ratio,
+                evidence.relative_transversality,
+            ),
+            (evidence.denominator.re, evidence.denominator.im),
+        ))
+    }
     #[pyo3(signature = (beta, source, observer, component, local_count))]
     fn residue_factors(
         &self,
@@ -394,6 +428,25 @@ impl NativePhysicalResidueFactors {
     ) -> PyResult<(Py<PyBytes>, Py<PyBytes>, FactorWire, FactorWire)> {
         let r = py
             .detach(|| self.factors.residue(point(source), point(observer)))
+            .map_err(|e| factor_failure(py, e))?;
+        Ok((
+            complex_bytes(py, r.green_residue.into_iter().flatten()),
+            complex_bytes(
+                py,
+                r.current_response_residue_ohm_per_m.into_iter().flatten(),
+            ),
+            factor_wire(py, r.source),
+            factor_wire(py, r.observation),
+        ))
+    }
+    #[allow(clippy::type_complexity)] // Existing factor wire, qualified diagonal value.
+    fn coincident_residue(
+        &self,
+        py: Python<'_>,
+        at: (usize, f64),
+    ) -> PyResult<(Py<PyBytes>, Py<PyBytes>, FactorWire, FactorWire)> {
+        let r = py
+            .detach(|| self.factors.coincident_residue(point(at)))
             .map_err(|e| factor_failure(py, e))?;
         Ok((
             complex_bytes(py, r.green_residue.into_iter().flatten()),

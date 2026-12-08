@@ -283,6 +283,23 @@ where
             )
             .into());
         }
+        self.product(source, observer)
+    }
+
+    /// Unique regular coincident interior pole coefficient. No off-pole trace
+    /// averaging, contact term or interface source is included.
+    pub fn coincident_residue(
+        &self,
+        point: LayerPoint,
+    ) -> Result<FactorisedElectricResidue, ResidueFactorError> {
+        self.product(point, point)
+    }
+
+    fn product(
+        &self,
+        source: LayerPoint,
+        observer: LayerPoint,
+    ) -> Result<FactorisedElectricResidue, ResidueFactorError> {
         let source = self.source(source)?;
         let observation = self.observation(observer)?;
         let green_residue: [[C; 3]; 3] = std::array::from_fn(|r| {

@@ -90,10 +90,10 @@ The dyad contact coefficient is
 It is analytic in beta in the declared fixed-frequency neighborhood, so has
 zero modal residue. The off-pole reference returns it separately: it is required
 for the complete Green distribution and weak/profile projection, not added to
-the isolated pole numerator. Material singularities are excluded. Distinct
-finite-layer source/observation interiors are required initially; no arbitrary
-coincident trace or interface host assignment is made. Coincident residue
-extension requires its own trace/regular-part validation.
+the isolated pole numerator. Material singularities are excluded. The legacy point-residue and off-pole calls require distinct finite-layer
+interiors. Candidate P02 adds `coincident_residue` for the unique regular
+interior modal coefficient; see [its derivation and qualification](COINCIDENT_RESIDUES.md).
+No coincident full-Green trace or interface host assignment is introduced.
 
 ## Reciprocity and gauge
 

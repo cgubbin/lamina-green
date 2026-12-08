@@ -400,9 +400,44 @@ where
             && source.depth.as_centimetres() == observer.depth.as_centimetres()
         {
             return Err(ModalGreenError::Unsupported(
-                "coincident source/observer trace is not qualified",
+                "use coincident_residue for the regular interior residue limit",
             ));
         }
+        self.residue_value(
+            beta_per_m,
+            order,
+            source,
+            observer,
+            [source_host, observer_host],
+        )
+    }
+
+    /// Unique regular modal residue at a strict finite-layer interior point.
+    ///
+    /// The analytic source jump has zero beta residue. Its Laurent coefficient
+    /// therefore obeys homogeneous Maxwell continuity; both directed interior
+    /// limits agree. This returns that coefficient, not a directed off-pole
+    /// Green trace or a contact distribution. No epsilon averaging is performed.
+    /// Pole order, local sheet, nullity and conditioning checks remain mandatory.
+    pub fn coincident_residue(
+        &self,
+        beta_per_m: C,
+        order: CoupledPoleOrder,
+        point: LayerPoint,
+    ) -> Result<ElectricGreenResidue, ModalGreenError> {
+        let host = self.host(point)?;
+        self.residue_value(beta_per_m, order, point, point, [host, host])
+    }
+
+    fn residue_value(
+        &self,
+        beta_per_m: C,
+        order: CoupledPoleOrder,
+        source: LayerPoint,
+        observer: LayerPoint,
+        hosts: [&Host; 2],
+    ) -> Result<ElectricGreenResidue, ModalGreenError> {
+        let [source_host, observer_host] = hosts;
         let (coordinates, exterior) = self.analytic_inputs(beta_per_m)?;
         let core = retained!(&self.evaluator, coordinates, exterior, |state| {
             state.coupled_pole_residue(
