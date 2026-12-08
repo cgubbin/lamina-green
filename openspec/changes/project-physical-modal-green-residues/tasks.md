@@ -14,8 +14,8 @@ The user authorised the morning projected-residue continuation on7 December2026.
 
 ## 3. C05-P03 — Direct fixed-profile quadrature reference (requires P02 for overlap)
 
-- [ ] 3.1 Construct independent interface-split nested quadrature of accepted physical point residues between distinct fixed vectorial source/observation shapes with explicit scales/units and separate controls.
-- [ ] 3.2 Validate analytic profiles, nonorthogonal rectangular basis covariance, source/observation refinement and independent projected contour/near-pole checks; retain numerical evidence and stop for P03 review.
+- [x] 3.1 Construct independent interface-split nested quadrature of accepted physical point residues between distinct fixed vectorial source/observation shapes with explicit scales/units and separate controls.
+- [x] 3.2 Validate analytic profiles, nonorthogonal rectangular basis covariance, source/observation refinement and independent projected contour/near-pole checks; retain numerical evidence and stop for P03 review.
 
 ## 4. C05-P04 — Factorised projection (requires accepted P01 and P03)
 

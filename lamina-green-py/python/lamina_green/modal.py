@@ -193,6 +193,32 @@ class GuidedBetaGreen:
             point, point, _matrix(g), _matrix(h),
             SimplePoleEvidence(*diagnostics, complex(*denominator)), count)
 
+    def project_residue(self, beta_per_m, *, source_basis, observation_basis, pairing,
+                        fixed_profiles, local_count=None, settings=None):
+        """Direct nested quadrature of fixed profiles; no separated-factor reuse.
+
+        Returns a weak electric beta residue in m². This is a reference
+        construction, not an accelerated modal expansion or a power operator.
+        """
+        from .projected import ObservationBasis
+        from . import SourceBasis
+        if not isinstance(source_basis, SourceBasis) or not isinstance(observation_basis, ObservationBasis):
+            raise TypeError("distinct SourceBasis and ObservationBasis required")
+        if pairing != "sesquilinear_l2":
+            raise ValueError("explicit sesquilinear_l2 pairing required")
+        if fixed_profiles is not FixedProfileAssumption.DECLARED_SPECTRALLY_FIXED:
+            raise ValueError("explicit fixed source and observation profiles required")
+        controls = ResidueProjectionSettings() if settings is None else settings
+        if not isinstance(controls, ResidueProjectionSettings):
+            raise TypeError("settings must be ResidueProjectionSettings")
+        count = _local_count(local_count)
+        matrix, info = self._native.project_residue(_beta(beta_per_m), source_basis._native,
+            observation_basis._native, count, controls.source._tuple(),
+            controls.observation._tuple(), controls.max_point_evaluations_per_pair, True)
+        data = np.frombuffer(matrix, dtype=np.complex128).reshape(len(observation_basis), len(source_basis))
+        return ProjectedResidueReference(complex(beta_per_m), self.k0_per_m,
+            source_basis, observation_basis, data, tuple(ResidueProjectionEvidence(*item) for item in info), count, self.local_assumption)
+
     def residue_factors(self, beta_per_m, *, reference_source, reference_observer,
                         reference_component, local_count):
         """Common physical pivot chart; component=(electric row,current column).
@@ -308,3 +334,91 @@ class PhysicalResidueFactors:
         return FactorisedElectricResidue(self.beta_per_m, self.k0_per_m, _matrix(g), _matrix(h),
             _factor_sample(s, point, ResidueFactorRole.SOURCE),
             _factor_sample(o, point, ResidueFactorRole.OBSERVATION))
+
+
+class FixedProfileAssumption(Enum):
+    """Caller premise, not a numerical certificate of spectral independence."""
+    DECLARED_SPECTRALLY_FIXED = "declared_spectrally_fixed"
+
+
+@dataclass(frozen=True)
+class ResidueIntegralSettings:
+    """Absolute tolerance is m for source integration, m² for observation."""
+    relative_tolerance: float = 1e-9
+    absolute_tolerance: float = 1e-16
+    max_evaluations: int = 5000
+    minimum_interval_m: float = 1e-12
+
+    def __post_init__(self):
+        for value in (self.relative_tolerance, self.absolute_tolerance, self.minimum_interval_m):
+            if not np.isscalar(value) or np.iscomplexobj(value) or not np.isfinite(value):
+                raise ValueError("finite real quadrature controls required")
+        if min(self.relative_tolerance,self.absolute_tolerance)<0 or max(self.relative_tolerance,self.absolute_tolerance)==0:
+            raise ValueError("nonnegative nonzero tolerances required")
+        if self.minimum_interval_m<=0 or isinstance(self.max_evaluations,bool) or not isinstance(self.max_evaluations,int) or self.max_evaluations<=0:
+            raise ValueError("positive interval and integer budget required")
+
+    def _tuple(self):
+        return self.relative_tolerance,self.absolute_tolerance,self.max_evaluations,self.minimum_interval_m
+
+
+@dataclass(frozen=True)
+class ResidueProjectionSettings:
+    source: ResidueIntegralSettings = field(default_factory=ResidueIntegralSettings)
+    observation: ResidueIntegralSettings = field(default_factory=lambda: ResidueIntegralSettings(absolute_tolerance=1e-20))
+    max_point_evaluations_per_pair: int = 1_000_000
+
+    def __post_init__(self):
+        if not isinstance(self.source,ResidueIntegralSettings) or not isinstance(self.observation,ResidueIntegralSettings):
+            raise TypeError("separate source and observation settings required")
+        n=self.max_point_evaluations_per_pair
+        if isinstance(n,bool) or not isinstance(n,int) or n<=0:
+            raise ValueError("positive integer point budget required")
+
+
+@dataclass(frozen=True, eq=False)
+class ProjectedResidueReference:
+    beta_per_m: complex
+    k0_per_m: float
+    source_basis: object
+    observation_basis: object
+    green_residue_m2: np.ndarray
+    quadrature_evidence: tuple
+    local_count: int
+    local_assumption: LocalAnalyticAssumption
+    pairing: str = field(default="sesquilinear_l2",init=False)
+    fixed_profiles: FixedProfileAssumption = field(default=FixedProfileAssumption.DECLARED_SPECTRALLY_FIXED,init=False)
+
+    @property
+    def current_response_residue_ohm_m(self):
+        with np.errstate(over="ignore",invalid="ignore"):
+            result = _array(1j*self.k0_per_m*376.730313412*self.green_residue_m2, np.complex128, self.green_residue_m2.shape)
+        if not np.all(np.isfinite(result)):
+            raise ModalGreenFailure("nonfinite projected current residue")
+        return result
+
+    def apply_current(self, q_fourier_a):
+        q=_array(q_fourier_a,np.complex128,(self.green_residue_m2.shape[1],))
+        if not np.all(np.isfinite(q)):
+            raise ValueError("finite complex source coefficients required")
+        result=self.current_response_residue_ohm_m @ q
+        if not np.all(np.isfinite(result)):
+            raise ModalGreenFailure("nonfinite projected residue application")
+        return result
+
+
+@dataclass(frozen=True)
+class ResidueProjectionEvidence:
+    observation_error_m2: float
+    max_source_error_m: float
+    source_error_indicator_m2: float
+    observation_evaluations: int
+    point_evaluations: int
+    source_split_positions_m: tuple
+    observation_split_positions_m: tuple
+    maximum_boundary_defect: float
+    minimum_transversality: float
+
+    def __post_init__(self):
+        object.__setattr__(self,"source_split_positions_m",tuple(self.source_split_positions_m))
+        object.__setattr__(self,"observation_split_positions_m",tuple(self.observation_split_positions_m))

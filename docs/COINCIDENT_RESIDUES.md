@@ -1,6 +1,6 @@
 # Regular coincident interior modal residues
 
-P02 candidate for alpha6/a6: this API is not in the alpha5 compatibility release. It adds a
+Available from alpha6/a6, following P02 acceptance. This API adds a
 regular Laurent coefficient at a strict finite-layer interior point. It does
 not define the complete Green distribution at coincidence or an LDOS.
 

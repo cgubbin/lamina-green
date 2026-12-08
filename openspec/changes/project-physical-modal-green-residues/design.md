@@ -1,5 +1,9 @@
 # Design
 
+## Accepted P02 / active P03 checkpoint — 8 December 2026
+
+P02 was accepted by the maintainer and merged as5caeee1c20713d5b676241295756bd5b2db886a8, then published as Green alpha6/a6 through the existing gates. P03 is authorised next: independent nested quadrature of physical point residues, explicit fixed source/observation premise and sesquilinear pairing, separate SI quadrature controls and interface splits. It must not call P01 factors. The original quantitative budgets and P03 review gate remain. P04/P05 stay unimplemented. Earlier planning-only and pending-P02 paragraphs are historical.
+
 ## Active P01 implementation checkpoint — 7 December 2026
 
 The morning user instruction authorises sequential implementation under the existing package gates. P01 is isolated from released47a3c23; no upstream changes were found. The selected construction is the specified physical pivot identity, not raw SVD alignment. Two explicit reference margins (matrix-relative and a gauge-invariant full-state/electric-jump bound) refuse component and total electric/source nodes; neither is a physical normalisation or rigorous error bound. Core already returns homogeneous field/source factors at the matching plane, so factor sampling at auxiliary anchors needs no core extension or new coincident full-Green trace. Public coincident residue reconstruction still refuses until P02 qualification. See candidate docs/MODAL_FACTORS.md for the exact contract and unchanged SI source/reconstruction maps.

@@ -327,6 +327,85 @@ impl NativeModalGreen {
             (evidence.denominator.re, evidence.denominator.im),
         ))
     }
+    #[allow(clippy::too_many_arguments, clippy::type_complexity)]
+    #[pyo3(signature = (beta, sources, observations, local_count, source_controls, observation_controls, max_points, declared_fixed))]
+    fn project_residue(
+        &self,
+        py: Python<'_>,
+        beta: (f64, f64),
+        sources: &super::NativeSourceBasis,
+        observations: &super::NativeSourceBasis,
+        local_count: Option<usize>,
+        source_controls: (f64, f64, usize, f64),
+        observation_controls: (f64, f64, usize, f64),
+        max_points: usize,
+        declared_fixed: bool,
+    ) -> PyResult<(
+        Py<PyBytes>,
+        Vec<(f64, f64, f64, usize, usize, Vec<f64>, Vec<f64>, f64, f64)>,
+    )> {
+        use lamina_green::{
+            FixedProfileAssumption, FixedResidueProjection, ObservationBasis, ObservationProfile,
+            ResidueIntegralControls, ResidueProjectionQuadrature,
+        };
+        if !declared_fixed {
+            return Err(PyValueError::new_err(
+                "explicit fixed-profile premise required",
+            ));
+        }
+        let observations = ObservationBasis::new(
+            observations
+                .basis
+                .profiles()
+                .iter()
+                .cloned()
+                .map(ObservationProfile::from_dimensionless_shape)
+                .collect(),
+        )
+        .map_err(|e| PyValueError::new_err(e.to_string()))?;
+        let fixed = FixedResidueProjection::new(
+            sources.basis.clone(),
+            observations,
+            lamina_green::Pairing::SesquilinearL2,
+            FixedProfileAssumption::DeclaredSpectrallyFixed,
+        );
+        let controls = |(r, a, n, d)| ResidueIntegralControls {
+            relative_tolerance: r,
+            absolute_tolerance: a,
+            max_evaluations: n,
+            minimum_interval: Length::centimetres(d * 100.),
+        };
+        let settings = ResidueProjectionQuadrature {
+            source: controls(source_controls),
+            observation: controls(observation_controls),
+            max_point_evaluations_per_pair: max_points,
+        };
+        let order = local_count.map_or(CoupledPoleOrder::Unresolved, CoupledPoleOrder::Count);
+        let result = py
+            .detach(|| fixed.project(&self.operator, C::new(beta.0, beta.1), order, settings))
+            .map_err(|e| super::GreenProjectionFailure::new_err(e.to_string()))?;
+        let info = result
+            .evidence
+            .iter()
+            .map(|e| {
+                (
+                    e.observation_error_m2,
+                    e.max_source_error_m,
+                    e.source_error_indicator_m2,
+                    e.observation_evaluations,
+                    e.point_evaluations,
+                    e.source_split_positions_m.clone(),
+                    e.observation_split_positions_m.clone(),
+                    e.maximum_boundary_defect,
+                    e.minimum_transversality,
+                )
+            })
+            .collect();
+        Ok((
+            complex_bytes(py, result.green_residue_m2().iter().copied()),
+            info,
+        ))
+    }
     #[pyo3(signature = (beta, source, observer, component, local_count))]
     fn residue_factors(
         &self,
