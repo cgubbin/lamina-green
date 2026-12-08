@@ -57,6 +57,8 @@ impl Default for ResidueProjectionQuadrature {
 #[derive(Debug, thiserror::Error)]
 pub enum ResidueProjectionError {
     #[error(transparent)]
+    Factor(#[from] crate::ResidueFactorError),
+    #[error(transparent)]
     Modal(#[from] ModalGreenError),
     #[error(transparent)]
     Profile(#[from] DrivenError),
@@ -433,3 +435,6 @@ impl FixedResidueProjection {
         })
     }
 }
+
+mod factorised;
+pub use factorised::{ProjectedResidueFactors, ResidueCouplingEvidence, ResidueFactorQuadrature};

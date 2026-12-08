@@ -328,3 +328,6 @@ from .modal import (FixedProfileAssumption, ResidueIntegralSettings, ResidueProj
     ProjectedResidueReference, ResidueProjectionEvidence)
 __all__ += ["FixedProfileAssumption", "ResidueIntegralSettings", "ResidueProjectionSettings",
     "ProjectedResidueReference", "ResidueProjectionEvidence"]
+
+from .modal import ResidueFactorSettings, ResidueCouplingEvidence, ProjectedResidueFactors
+__all__ += ["ResidueFactorSettings", "ResidueCouplingEvidence", "ProjectedResidueFactors"]

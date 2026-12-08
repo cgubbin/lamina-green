@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased — P03 candidate (alpha7/a7)
+## Unreleased — P04 candidate (alpha8/a8)
+
+Add separate continuous source/observation coupling integrals of common physical modal residue factors. Return reusable factor vectors with coherent application and explicit optional dense materialisation, fixed-profile/pairing contracts and chart/quadrature evidence. Preserve direct P03 and D08 references; no mandatory mode or new core API, pole subtraction or non-pole acceleration.
+
+## 0.1.0-alpha.7 / Python 0.1.0a7
 
 Add independent nested weak projection of physical guided-beta residues between distinct fixed source and observation collections. Preserve explicit sesquilinear pairing, SI units, separate quadrature controls, interface splits and failure evidence. This reference does not use separated residue factors and does not implement pole subtraction or non-pole acceleration.
 

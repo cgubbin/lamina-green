@@ -479,6 +479,77 @@ struct NativePhysicalResidueFactors {
 }
 #[pymethods]
 impl NativePhysicalResidueFactors {
+    #[allow(clippy::too_many_arguments, clippy::type_complexity)]
+    fn project(
+        &self,
+        py: Python<'_>,
+        sources: &super::NativeSourceBasis,
+        observations: &super::NativeSourceBasis,
+        source_controls: (f64, f64, usize, f64),
+        observation_controls: (f64, f64, usize, f64),
+        declared_fixed: bool,
+    ) -> PyResult<(
+        Py<PyBytes>,
+        Py<PyBytes>,
+        Vec<(f64, usize, Vec<f64>, f64, f64)>,
+        Vec<(f64, usize, Vec<f64>, f64, f64)>,
+        f64,
+    )> {
+        use lamina_green::{
+            FixedProfileAssumption, FixedResidueProjection, ObservationBasis, ObservationProfile,
+            ResidueCouplingEvidence, ResidueFactorQuadrature, ResidueIntegralControls,
+        };
+        if !declared_fixed {
+            return Err(PyValueError::new_err(
+                "explicit fixed-profile premise required",
+            ));
+        }
+        let observations = ObservationBasis::new(
+            observations
+                .basis
+                .profiles()
+                .iter()
+                .cloned()
+                .map(ObservationProfile::from_dimensionless_shape)
+                .collect(),
+        )
+        .map_err(|e| PyValueError::new_err(e.to_string()))?;
+        let profiles = FixedResidueProjection::new(
+            sources.basis.clone(),
+            observations,
+            lamina_green::Pairing::SesquilinearL2,
+            FixedProfileAssumption::DeclaredSpectrallyFixed,
+        );
+        let controls = |(r, a, n, d)| ResidueIntegralControls {
+            relative_tolerance: r,
+            absolute_tolerance: a,
+            max_evaluations: n,
+            minimum_interval: Length::centimetres(d * 100.),
+        };
+        let settings = ResidueFactorQuadrature {
+            source: controls(source_controls),
+            observation: controls(observation_controls),
+        };
+        let result = py
+            .detach(|| profiles.project_factors(&self.factors, settings))
+            .map_err(|e| super::GreenProjectionFailure::new_err(e.to_string()))?;
+        let wire = |e: &ResidueCouplingEvidence| {
+            (
+                e.estimated_error_m,
+                e.evaluations,
+                e.split_positions_m.clone(),
+                e.maximum_boundary_defect,
+                e.minimum_transversality,
+            )
+        };
+        Ok((
+            complex_bytes(py, result.source_couplings_m().iter().copied()),
+            complex_bytes(py, result.observation_couplings_m().iter().copied()),
+            result.source_evidence.iter().map(wire).collect(),
+            result.observation_evidence.iter().map(wire).collect(),
+            result.anchor_beta_per_m,
+        ))
+    }
     fn diagnostics(&self) -> (f64, f64, f64) {
         (
             self.factors.relative_pivot(),
