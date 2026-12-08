@@ -1,6 +1,6 @@
 # Direct projection of modal Green residues
 
-P03 candidate: this addition is not in the published alpha6/a6 release.
+Introduced in alpha7/a7; unavailable in earlier releases.
 
 For fixed dimensionless source shapes \(\psi_n(z')\) and observation weights
 \(\phi_m(z)\), the reference weak residue is
@@ -102,11 +102,11 @@ Independent refinement of both controls remains necessary.
 ## Reference character and validation
 
 Construction evaluates full physical point dyads by nested adaptive quadrature.
-It never calls the separated P01 factors. Cost is proportional to pairs times
+It never calls the separated common physical factors. Cost is proportional to pairs times
 nested sampling; dense matrix storage is 16 M N bytes, excluding profiles and
 numerical evidence. Cached matrix application is O(M N). No production-scale
-speed claim is made. P04 will use independent coupling integrals and must be
-compared with this reference, rather than replacing it.
+speed claim is made. Separate coupling integrals can be compared with this reference without
+replacing its independent pointwise construction.
 
 Independent checks include closed-form TE/TM polynomial–trigonometric integrals,
 separately projected scalar/tensor off-pole contours, complex rectangular basis

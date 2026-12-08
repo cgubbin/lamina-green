@@ -92,3 +92,5 @@ pub use modal_green::{
     ResidueIntegralControls, ResidueProjectionError, ResidueProjectionEvidence,
     ResidueProjectionQuadrature,
 };
+
+pub use modal_green::{ProjectedResidueFactors, ResidueCouplingEvidence, ResidueFactorQuadrature};

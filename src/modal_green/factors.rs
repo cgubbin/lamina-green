@@ -179,6 +179,9 @@ impl<M: Clone> PhysicalResidueFactors<M>
 where
     J: TensorConstitutiveLift<ComplexPlane, M>,
 {
+    pub(super) fn context(&self) -> &GuidedBetaGreen<M> {
+        &self.context
+    }
     pub fn beta_per_m(&self) -> C {
         self.beta
     }

@@ -19,8 +19,8 @@ The user authorised the morning projected-residue continuation on7 December2026.
 
 ## 4. C05-P04 — Factorised projection (requires accepted P01 and P03)
 
-- [ ] 4.1 Integrate common observation and source factors independently and provide coherent projected application without dense matrices by default; preserve common factor/gauge provenance and explicit conditioning failures.
-- [ ] 4.2 Compare against P03 for multiple references, cross-layer/overlapping supports, cancellation and basis transformations at recorded budgets; benchmark construction/application/storage separately and stop for P04 review.
+- [x] 4.1 Integrate common observation and source factors independently and provide coherent projected application without dense matrices by default; preserve common factor/gauge provenance and explicit conditioning failures.
+- [x] 4.2 Compare against P03 for multiple references, cross-layer/overlapping supports, cancellation and basis transformations at recorded budgets; benchmark construction/application/storage separately and stop for P04 review.
 
 ## 5. C05-P05 — Pole-subtracted direct remainder (requires accepted P04 and D08)
 

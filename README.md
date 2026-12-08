@@ -12,7 +12,7 @@ requires positive lossless isotropic media. Unsupported cases fail explicitly.
 ## Python
 
 ```sh
-python -m pip install 'lamina-py==0.4.0' 'lamina-green==0.1.0a5'
+python -m pip install 'lamina-py==0.4.0' 'lamina-green==0.1.0a7'
 ```
 
 See [the Python guide](lamina-green-py/README.md) for the complete API, units,
@@ -28,7 +28,7 @@ uses integer APIs stabilised in 1.87). Building Python bindings requires Rust
 
 ```toml
 [dependencies]
-lamina-green = "=0.1.0-alpha.5"
+lamina-green = "=0.1.0-alpha.7"
 lamina-core = "=0.2.6"
 ```
 
@@ -89,3 +89,5 @@ The [alpha4 modal integration guide](docs/MODAL_INTEGRATION.md) gives exact sign
 
 See [mode compatibility](docs/MODE_COMPATIBILITY.md) for weakly leaky finite-distance
 profiles, exact package versions and the distinction from leakage qualification.
+
+[Direct modal residue projection](docs/PROJECTED_RESIDUES.md), introduced in alpha7/a7, pairs distinct fixed source and observation profiles with explicit SI units. The [factorised projection guide](docs/FACTORISED_PROJECTED_RESIDUES.md) describes the alpha8/a8 candidate; it is not available in alpha7.

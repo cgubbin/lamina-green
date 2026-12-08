@@ -1,5 +1,9 @@
 # Design
 
+## Accepted P03 / P04 implementation checkpoint — 8 December 2026
+
+The maintainer authorised P03 merge when all required jobs were green. Run48082844282 passed all six; PR12 mergedccd7362f946b9b84bcf8b10908744750d7ef74c9 and final-main48084290343 passed. Alpha7/a7 publishers48086030630/48086030673 passed; exact registry artifacts match clean-source publisher output. P04 is implemented separately from that baseline with independent source/observation coupling integrals. Both coupling controls have metres, distinct from P03 outer m². The generic1D quad-rs adapter is shared; central nested point and separated physical-factor integrands are distinct. Only test input helpers were extracted. No core extension or mandatory mode dependency. P04 now stops for scientific/API review; P05 remains unimplemented. Earlier pending-P03/planning statements are historical.
+
 ## Accepted P02 / active P03 checkpoint — 8 December 2026
 
 P02 was accepted by the maintainer and merged as5caeee1c20713d5b676241295756bd5b2db886a8, then published as Green alpha6/a6 through the existing gates. P03 is authorised next: independent nested quadrature of physical point residues, explicit fixed source/observation premise and sesquilinear pairing, separate SI quadrature controls and interface splits. It must not call P01 factors. The original quantitative budgets and P03 review gate remain. P04/P05 stay unimplemented. Earlier planning-only and pending-P02 paragraphs are historical.

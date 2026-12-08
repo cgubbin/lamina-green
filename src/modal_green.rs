@@ -713,3 +713,5 @@ pub use projected::{
     ResidueIntegralControls, ResidueProjectionError, ResidueProjectionEvidence,
     ResidueProjectionQuadrature,
 };
+
+pub use projected::{ProjectedResidueFactors, ResidueCouplingEvidence, ResidueFactorQuadrature};

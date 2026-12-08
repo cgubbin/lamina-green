@@ -290,7 +290,8 @@ class PhysicalResidueFactors:
     u=R(z,s0)[:,j]/R(o0,s0)[i,j], v=R(o0,s)[i,:]. This is an electric
     component convention, not power/L2/resolvent normalisation. Source contraction
     is linear, without conjugation. Factor sampling still costs one core pole
-    operation per point; no projected/basis acceleration is claimed by this API.
+    operation per point. project integrates these samples separately; it does
+    not accelerate point kernels or the non-pole response.
     """
     beta_per_m: complex
     k0_per_m: float
@@ -305,6 +306,29 @@ class PhysicalResidueFactors:
 
     def __init__(self):
         raise TypeError("construct through GuidedBetaGreen.residue_factors")
+
+    def project(self, *, source_basis, observation_basis, pairing, fixed_profiles, settings=None):
+        """Separate fixed source/observation coupling integrals; no dense default.
+
+        Multiple poles are a tuple of independently qualified results, e.g.
+        tuple(chart.project(...) for chart in charts), not a complete modal sum.
+        """
+        from . import SourceBasis
+        from .projected import ObservationBasis
+        if not isinstance(source_basis,SourceBasis) or not isinstance(observation_basis,ObservationBasis):
+            raise TypeError("distinct SourceBasis and ObservationBasis required")
+        if pairing != "sesquilinear_l2":
+            raise ValueError("explicit sesquilinear_l2 pairing required")
+        if fixed_profiles is not FixedProfileAssumption.DECLARED_SPECTRALLY_FIXED:
+            raise ValueError("explicit fixed source and observation profiles required")
+        controls=ResidueFactorSettings() if settings is None else settings
+        if not isinstance(controls,ResidueFactorSettings):
+            raise TypeError("factor coupling settings required; both absolute tolerances are metres")
+        source,observation,se,oe,anchor=self._native.project(source_basis._native,observation_basis._native,
+            controls.source._tuple(),controls.observation._tuple(),True)
+        return ProjectedResidueFactors(self,source_basis,observation_basis,
+            np.frombuffer(source,dtype=np.complex128),np.frombuffer(observation,dtype=np.complex128),
+            tuple(ResidueCouplingEvidence(*e) for e in se),tuple(ResidueCouplingEvidence(*e) for e in oe),anchor)
 
     def source(self, point):
         if not isinstance(point, LayerPoint):
@@ -343,7 +367,7 @@ class FixedProfileAssumption(Enum):
 
 @dataclass(frozen=True)
 class ResidueIntegralSettings:
-    """Absolute tolerance is m for source integration, m² for observation."""
+    """Absolute units: direct source m, direct observation m²; factor couplings m."""
     relative_tolerance: float = 1e-9
     absolute_tolerance: float = 1e-16
     max_evaluations: int = 5000
@@ -422,3 +446,69 @@ class ResidueProjectionEvidence:
     def __post_init__(self):
         object.__setattr__(self,"source_split_positions_m",tuple(self.source_split_positions_m))
         object.__setattr__(self,"observation_split_positions_m",tuple(self.observation_split_positions_m))
+
+
+@dataclass(frozen=True)
+class ResidueFactorSettings:
+    """Separate source/observation coupling controls; both absolute units are m."""
+    source: ResidueIntegralSettings = field(default_factory=ResidueIntegralSettings)
+    observation: ResidueIntegralSettings = field(default_factory=ResidueIntegralSettings)
+
+    def __post_init__(self):
+        if not isinstance(self.source,ResidueIntegralSettings) or not isinstance(self.observation,ResidueIntegralSettings):
+            raise TypeError("separate source and observation coupling settings required")
+
+
+@dataclass(frozen=True)
+class ResidueCouplingEvidence:
+    estimated_error_m: float
+    evaluations: int
+    split_positions_m: tuple
+    maximum_boundary_defect: float
+    minimum_transversality: float
+
+    def __post_init__(self):
+        object.__setattr__(self,"split_positions_m",tuple(self.split_positions_m))
+
+
+@dataclass(frozen=True,eq=False)
+class ProjectedResidueFactors:
+    chart: PhysicalResidueFactors
+    source_basis: object
+    observation_basis: object
+    source_couplings_m: np.ndarray
+    observation_couplings_m: np.ndarray
+    source_evidence: tuple
+    observation_evidence: tuple
+    anchor_beta_per_m: float
+    pairing: str = field(default="sesquilinear_l2",init=False)
+    fixed_profiles: FixedProfileAssumption = field(default=FixedProfileAssumption.DECLARED_SPECTRALLY_FIXED,init=False)
+
+    @property
+    def beta_per_m(self):return self.chart.beta_per_m
+
+    @property
+    def k0_per_m(self):return self.chart.k0_per_m
+
+    @property
+    def shape(self):return (len(self.observation_couplings_m),len(self.source_couplings_m))
+
+    def dense_green_residue_m2(self):
+        """Explicit optional M×N allocation, square metres."""
+        with np.errstate(over="ignore",invalid="ignore"):
+            matrix=self.observation_couplings_m[:,None]*self.source_couplings_m[None,:]
+        if not np.all(np.isfinite(matrix)):
+            raise ModalGreenFailure("nonfinite dense projected residue")
+        return _array(matrix,np.complex128,self.shape)
+
+    def apply_current(self,q_fourier_a):
+        """O(M+N) complex-linear application in V m, without an M×N matrix."""
+        q=_array(q_fourier_a,np.complex128,(self.shape[1],))
+        if not np.all(np.isfinite(q)):
+            raise ValueError("finite complex source coefficients required")
+        with np.errstate(over="ignore",invalid="ignore"):
+            amplitude=self.source_couplings_m @ q
+            result=1j*self.k0_per_m*376.730313412*self.observation_couplings_m*amplitude
+        if not np.isfinite(amplitude) or not np.all(np.isfinite(result)):
+            raise ModalGreenFailure("nonfinite factorised residue application")
+        return result
