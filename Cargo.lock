@@ -98,7 +98,7 @@ dependencies = [
 
 [[package]]
 name = "lamina-green"
-version = "0.1.0-alpha.9"
+version = "0.1.0-alpha.10"
 dependencies = [
  "lamina-core",
  "lamina-mode",
@@ -114,7 +114,7 @@ dependencies = [
 
 [[package]]
 name = "lamina-green-py"
-version = "0.1.0-alpha.9"
+version = "0.1.0-alpha.10"
 dependencies = [
  "lamina-core",
  "lamina-green",

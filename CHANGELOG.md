@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0-alpha.10 / Python 0.1.0a10
 
 - Add a matched, real-spectral pole-subtracted projected Green reference with explicit centre/cancellation diagnostics, fixed-profile contracts and independent longitudinal-contact validation. Published direct/radiation APIs remain unchanged.
 
