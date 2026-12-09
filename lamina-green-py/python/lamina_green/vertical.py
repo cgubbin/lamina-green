@@ -9,6 +9,7 @@ from types import MappingProxyType
 import math
 
 import numpy as np
+from lamina import _native as _ieee_native
 
 
 class ProfileKind(Enum):
@@ -117,7 +118,7 @@ class VerticalProfile(_Immutable):
                 (z < upper) | ((z == upper) & (side == "-z")))
         result = np.zeros((len(z), 3), dtype=np.complex128)
         if active.any():
-            value = np.asarray(self._evaluator(z[active], side), dtype=np.complex128)
+            value = np.asarray(_ieee_native._with_ieee(self._evaluator, (z[active], side), None), dtype=np.complex128)
             if value.shape != (int(active.sum()), 3) or not np.isfinite(value).all():
                 raise ValueError("profile evaluator must return finite (M,3) vectors")
             result[active] = value
