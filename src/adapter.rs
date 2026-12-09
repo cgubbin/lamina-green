@@ -239,6 +239,12 @@ pub struct PreparedBackground {
     omega: AngularFrequency<f64>,
 }
 impl PreparedBackground {
+    pub(crate) fn physical_regions(&self) -> Vec<(Tensor3<C>, Tensor3<C>)> {
+        self.regions.iter().map(|r| (r.epsilon, r.mu)).collect()
+    }
+    pub(crate) fn physical_interfaces(&self) -> &[f64] {
+        &self.interfaces
+    }
     pub fn angular_frequency(&self) -> AngularFrequency<f64> {
         self.omega
     }

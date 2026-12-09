@@ -1,6 +1,10 @@
 # Changelog
 
-## 0.1.0-alpha.9 / Python 0.1.0a9 (release candidate)
+## Unreleased
+
+- Add a matched, real-spectral pole-subtracted projected Green reference with explicit centre/cancellation diagnostics, fixed-profile contracts and independent longitudinal-contact validation. Published direct/radiation APIs remain unchanged.
+
+## 0.1.0-alpha.9 / Python 0.1.0a9
 
 Protect Python numerical, native-constructor and continuous-profile callback boundaries from foreign FTZ/DAZ settings using the compatible lamina-py0.5 implementation. Preserve caller controls and all source/field/pairing/Fourier/power conventions. Require core0.2.7, optional Rust mode0.5.0 and Python lamina-py>=0.5.0,<0.6; default Rust1.87 and optional/binding Rust1.94 are unchanged. No new Green numerical operator, pole subtraction or non-pole acceleration.
 

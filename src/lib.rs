@@ -94,3 +94,8 @@ pub use modal_green::{
 };
 
 pub use modal_green::{ProjectedResidueFactors, ResidueCouplingEvidence, ResidueFactorQuadrature};
+
+pub use modal_green::{
+    PoleSubtractedProjection, PoleSubtractedResponse, PoleSubtractionControls,
+    PoleSubtractionError, PoleSubtractionEvidence,
+};

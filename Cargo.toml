@@ -35,3 +35,6 @@ opt-level = 1
 default = []
 # Published mode0.5.0 requires Rust1.94; default Green remains Rust1.87.
 modal = ["dep:lamina-mode"]
+
+[dev-dependencies]
+serde_json = "1.0"

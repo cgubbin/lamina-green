@@ -15,10 +15,10 @@ pub enum FixedProfileAssumption {
 /// already applied by the caller. No Gram inverse or power normalisation.
 #[derive(Clone)]
 pub struct FixedResidueProjection {
-    sources: SourceBasis,
-    observations: ObservationBasis,
+    pub(super) sources: SourceBasis,
+    pub(super) observations: ObservationBasis,
     pub assumption: FixedProfileAssumption,
-    pairing: Pairing,
+    pub(super) pairing: Pairing,
 }
 #[derive(Clone, Copy, Debug)]
 pub struct ResidueIntegralControls {
