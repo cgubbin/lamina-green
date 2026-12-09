@@ -11,7 +11,7 @@ import numpy as np
 import lamina
 from . import _native
 
-__version__ = "0.1.0a8"
+__version__ = "0.1.0a9"
 RadiationError = _native.RadiationError
 BatchEvaluationError = _native.BatchEvaluationError
 CHANNEL_ORDER = ("lower_TE", "lower_TM", "upper_TE", "upper_TM")

@@ -9,7 +9,7 @@
 
 - [x] 2.1 Implement the reviewed thread-affine scoped environment primitive and nested restoration tests; validate default execution, complete saved-state restoration and controlled unwind using the native harness and document its safety contract.
 - [x] 2.2 Document and test the IEEE precondition for inventoried ordinary Rust core entrypoints and protect qualified foreign-to-core boundaries; qualify subnormal-input/output negative controls, physical tails and default-baseline regressions with tests and API documentation.
-- [ ] 2.3 Protect foreign mode/Green numerical boundaries and all Python numerical functions/methods, including conversions before solver execution; verify direct-Rust and clean-wheel bit equality, exceptions, callbacks and nested calls against the coverage inventory.
+- [x] 2.3 Protect foreign mode/Green numerical boundaries and all Python numerical functions/methods, including conversions before solver execution; verify direct-Rust and clean-wheel bit equality, exceptions, callbacks and nested calls against the coverage inventory.
 - [x] 2.4 Qualify worker execution on existing nondefault external pools and each required wheel architecture; verify per-task default state and exact worker restoration on success/error/unwind without installing global pool policies or production parallelism.
 
 ## 3. Performance and release

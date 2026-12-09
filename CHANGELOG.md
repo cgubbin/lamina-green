@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased — P04 candidate (alpha8/a8)
+## 0.1.0-alpha.9 / Python 0.1.0a9 (release candidate)
+
+Protect Python numerical, native-constructor and continuous-profile callback boundaries from foreign FTZ/DAZ settings using the compatible lamina-py0.5 implementation. Preserve caller controls and all source/field/pairing/Fourier/power conventions. Require core0.2.7, optional Rust mode0.5.0 and Python lamina-py>=0.5.0,<0.6; default Rust1.87 and optional/binding Rust1.94 are unchanged. No new Green numerical operator, pole subtraction or non-pole acceleration.
+
+## 0.1.0-alpha.8 / Python 0.1.0a8
 
 Add separate continuous source/observation coupling integrals of common physical modal residue factors. Return reusable factor vectors with coherent application and explicit optional dense materialisation, fixed-profile/pairing contracts and chart/quadrature evidence. Preserve direct P03 and D08 references; no mandatory mode or new core API, pole subtraction or non-pole acceleration.
 

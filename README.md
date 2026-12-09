@@ -12,7 +12,7 @@ requires positive lossless isotropic media. Unsupported cases fail explicitly.
 ## Python
 
 ```sh
-python -m pip install 'lamina-py==0.4.0' 'lamina-green==0.1.0a7'
+python -m pip install 'lamina-py==0.5.0' 'lamina-green==0.1.0a9'
 ```
 
 See [the Python guide](lamina-green-py/README.md) for the complete API, units,
@@ -28,8 +28,8 @@ uses integer APIs stabilised in 1.87). Building Python bindings requires Rust
 
 ```toml
 [dependencies]
-lamina-green = "=0.1.0-alpha.7"
-lamina-core = "=0.2.6"
+lamina-green = "=0.1.0-alpha.9"
+lamina-core = "=0.2.7"
 ```
 
 `DrivenProblem::new(stack, omega, [kx,ky])?.compile(backend)?` constructs a

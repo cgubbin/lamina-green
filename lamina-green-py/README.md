@@ -8,12 +8,12 @@ the external device or feed radiation back into its fields.
 ## Installation
 
 ```sh
-python -m pip install 'lamina-py==0.3.1' 'lamina-green==0.1.0a4'
+python -m pip install 'lamina-py==0.5.0' 'lamina-green==0.1.0a9'
 ```
 
 Use `--pre` if asking pip to discover the latest prerelease instead of specifying
-an exact alpha version. The public stack sampler requires lamina-py 0.3.1 or later
-within the supported 0.3 series. This alpha targets Linux x86_64; supported Python
+an exact alpha version. This release requires the compatible lamina-py 0.5 series, including its
+protected native floating-point boundary. This alpha targets Linux x86_64; supported Python
 versions are those exercised by the release wheel matrix, recorded in the
 release-associated validation evidence. Other platforms are not claimed.
 

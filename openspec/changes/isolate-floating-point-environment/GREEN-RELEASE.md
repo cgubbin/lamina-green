@@ -1,7 +1,9 @@
-# Dependent Green boundary candidate
+# Dependent Green boundary release — alpha9/a9
 
-The Python boundary reuses the protected lamina-py0.5 helper. The direct Rust Green/radiation path remains independent of mode discovery. No new numerical formulation is included. Preserve defaultRust1.87 and optional modalRust1.94 requirements.
+Core0.2.7 and mode/Python0.5.0 have been published and independently matched to their successful publisher artifacts and reviewed source commits. Green's alpha9/a9 manifests and genuine registry lockfile now consume those exact versions; no source patch or invented checksum is present. The new lock checksums match the independently verified archives.
 
-Source qualification:107 Python tests pass with the combined candidate mode wheel and the unchanged published alpha8 native Green binary; four FTZ/DAZ combinations include callback, direct native constructor, radiation array and error-restoration checks. This is not a packaged/public dependency gate.
+The Python boundary reuses the protected lamina-py0.5 helper. The direct Rust Green/radiation path remains independent of mode discovery. No new numerical Green formulation, P05 pole subtraction or remainder acceleration is included. DefaultRust1.87 and optional modal/bindingRust1.94 are preserved.
 
-Before merge/publication, complete the coordinated dependency sequence: accept and publish core0.2.7 and mode/Python0.5.0, prepare Green alpha9/a9 metadata, update core/optional-mode registry pins and lockfiles from real downloaded archives, then qualify Rust/archive/compiler and clean Python3.10/3.13 wheels using only published dependencies. Existing registry-only gates are retained; tests may be blocked on the new published Python dependency until that sequence reaches them. No premature alpha8 tag or replacement upload is allowed.
+Before release preparation,107 Python tests passed against the actual packaged local boundary wheel and actual mode0.5 wheel in an isolated installation. Four FTZ/DAZ combinations include callback, direct native constructor, radiation-array byte identity and error restoration. This candidate proof does not replace the exact alpha9 compiler/archive and clean public-dependency wheel matrix.
+
+Remaining gates: full exact-head default/optional source and registry archive tests, manylinux2014 abi3/Python3.10/3.13 clean wheels, normal maintainer merge/tag/publication workflow, publisher provenance and a fresh public-only installation. Never replace alpha8 artifacts. Stop P05 for a separate scientific review after the fix release.
