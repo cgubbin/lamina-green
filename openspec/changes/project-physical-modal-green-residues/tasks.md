@@ -24,8 +24,8 @@ The user authorised the morning projected-residue continuation on7 December2026.
 
 ## 5. C05-P05 — Pole-subtracted direct remainder (requires accepted P04 and D08)
 
-- [ ] 5.1 Define matched variable/sheet/profile/units pole subtraction from the independent direct operator; retain contact, continuum and all non-pole response and refuse unresolved pole centres/cancellation windows.
-- [ ] 5.2 Validate subtraction/reconstruction, bounded shrinking-offset behaviour, contact omission/double-count controls and the supported analytic reference; document any real-only versus complex eligibility and stop for P05 review.
+- [x] 5.1 Define matched variable/sheet/profile/units pole subtraction from the independent direct operator; retain contact, continuum and all non-pole response and refuse unresolved pole centres/cancellation windows.
+- [x] 5.2 Validate subtraction/reconstruction, bounded shrinking-offset behaviour, contact omission/double-count controls and the supported analytic reference; document any real-only versus complex eligibility and stop for P05 review.
 
 ## Boundaries
 

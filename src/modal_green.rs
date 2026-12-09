@@ -118,6 +118,7 @@ pub struct GuidedBetaGreen<M> {
     k0_cm: f64,
     anchor_beta_cm: f64,
     exterior_epsilon_mu: [f64; 2],
+    exterior_values: [(C, C); 2],
     anchor_kappa_cm: [C; 2],
     layers: Vec<Host>,
     assumption: LocalAnalyticAssumption,
@@ -193,6 +194,7 @@ where
         let k0_cm = w / SPEED_OF_LIGHT_CM_PER_SECOND;
         let k0 = constant(C::from(k0_cm));
         let mut exterior_epsilon_mu = [0.; 2];
+        let mut exterior_values = [(C::from(0.), C::from(0.)); 2];
         let mut anchor_kappa_cm = [C::from(0.); 2];
         let anchor_beta_cm = anchor_beta_per_m * 0.01;
         for (side, (region, material)) in [
@@ -216,6 +218,7 @@ where
                 ));
             }
             exterior_epsilon_mu[side] = e.re * m.re;
+            exterior_values[side] = (e, m);
             let q2 = e.re * m.re * k0_cm * k0_cm - anchor_beta_cm * anchor_beta_cm;
             let scale = (e.re * m.re * k0_cm * k0_cm).max(anchor_beta_cm * anchor_beta_cm);
             if !q2.is_finite() || q2 >= -64. * f64::EPSILON * scale {
@@ -256,6 +259,7 @@ where
             k0_cm,
             anchor_beta_cm,
             exterior_epsilon_mu,
+            exterior_values,
             anchor_kappa_cm,
             layers,
             assumption,
@@ -715,3 +719,6 @@ pub use projected::{
 };
 
 pub use projected::{ProjectedResidueFactors, ResidueCouplingEvidence, ResidueFactorQuadrature};
+
+mod remainder;
+pub use remainder::*;

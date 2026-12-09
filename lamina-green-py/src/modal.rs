@@ -479,6 +479,71 @@ struct NativePhysicalResidueFactors {
 }
 #[pymethods]
 impl NativePhysicalResidueFactors {
+    #[allow(clippy::too_many_arguments)]
+    fn pole_subtracted(
+        &self,
+        py: Python<'_>,
+        background: &super::NativeStack,
+        sources: &super::NativeSourceBasis,
+        observations: &super::NativeSourceBasis,
+        source_controls: (f64, f64, usize, f64),
+        observation_controls: (f64, f64, usize, f64),
+        policy: (f64, f64, f64, f64),
+        declared_fixed: bool,
+    ) -> PyResult<NativePoleSubtracted> {
+        use lamina_green::{
+            FixedProfileAssumption, FixedResidueProjection, ObservationBasis, ObservationProfile,
+            Pairing, PoleSubtractionControls, ResidueFactorQuadrature, ResidueIntegralControls,
+        };
+        if !declared_fixed {
+            return Err(PyValueError::new_err(
+                "explicit fixed-profile premise required",
+            ));
+        }
+        let observations = ObservationBasis::new(
+            observations
+                .basis
+                .profiles()
+                .iter()
+                .cloned()
+                .map(ObservationProfile::from_dimensionless_shape)
+                .collect(),
+        )
+        .map_err(|e| PyValueError::new_err(e.to_string()))?;
+        let profiles = FixedResidueProjection::new(
+            sources.basis.clone(),
+            observations,
+            Pairing::SesquilinearL2,
+            FixedProfileAssumption::DeclaredSpectrallyFixed,
+        );
+        let control = |(r, a, n, d)| ResidueIntegralControls {
+            relative_tolerance: r,
+            absolute_tolerance: a,
+            max_evaluations: n,
+            minimum_interval: Length::centimetres(d * 100.),
+        };
+        let (r, a, c, radius) = policy;
+        let operator = py
+            .detach(|| {
+                profiles.pole_subtracted(
+                    background.prepared.clone(),
+                    &self.factors,
+                    background.backend,
+                    ResidueFactorQuadrature {
+                        source: control(source_controls),
+                        observation: control(observation_controls),
+                    },
+                    PoleSubtractionControls {
+                        relative_tolerance: r,
+                        absolute_tolerance_ohm_m2: a,
+                        centre_uncertainty_per_m: c,
+                        radius_per_m: radius,
+                    },
+                )
+            })
+            .map_err(|e| super::GreenProjectionFailure::new_err(e.to_string()))?;
+        Ok(NativePoleSubtracted { operator })
+    }
     #[allow(clippy::too_many_arguments, clippy::type_complexity)]
     fn project(
         &self,
@@ -614,5 +679,87 @@ pub(super) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add("ModalGreenFailure", m.py().get_type::<ModalGreenFailure>())?;
     m.add_class::<NativeModalGreen>()?;
     m.add_class::<NativePhysicalResidueFactors>()?;
+    m.add_class::<NativePoleSubtracted>()?;
     Ok(())
+}
+
+#[pyclass(frozen)]
+struct NativePoleSubtracted {
+    operator: lamina_green::PoleSubtractedProjection,
+}
+#[pymethods]
+impl NativePoleSubtracted {
+    #[allow(clippy::type_complexity)]
+    fn evaluate(
+        &self,
+        py: Python<'_>,
+        beta: f64,
+        source_controls: (f64, f64, usize, f64),
+        observation_controls: (f64, f64, usize, f64),
+        max_source_evaluations: usize,
+    ) -> PyResult<(
+        Py<PyBytes>,
+        Py<PyBytes>,
+        Py<PyBytes>,
+        Py<PyBytes>,
+        Py<PyBytes>,
+        (f64, f64, (f64, f64)),
+        Vec<(f64, f64, usize, usize)>,
+    )> {
+        let (r, a, n, d) = source_controls;
+        let source = lamina_green::ProfileQuadrature {
+            relative_tolerance: r,
+            absolute_tolerance_v_m: a,
+            max_evaluations: n,
+            minimum_interval: Length::centimetres(d * 100.),
+        };
+        let (r, a, n, d) = observation_controls;
+        let observation = lamina_green::ObservationQuadrature {
+            relative_tolerance: r,
+            absolute_tolerance_ohm_m2: a,
+            max_evaluations: n,
+            minimum_interval: Length::centimetres(d * 100.),
+        };
+        let result = py
+            .detach(|| {
+                self.operator.evaluate(
+                    beta,
+                    lamina_green::GreenProjectionQuadrature {
+                        source,
+                        observation,
+                        max_source_evaluations_per_pair: max_source_evaluations,
+                    },
+                )
+            })
+            .map_err(|e| super::GreenProjectionFailure::new_err(e.to_string()))?;
+        let evidence = &result.evidence;
+        Ok((
+            complex_bytes(py, result.direct.current_response_ohm_m2().iter().copied()),
+            complex_bytes(py, result.pole_current_response_ohm_m2),
+            complex_bytes(py, result.remainder_current_response_ohm_m2),
+            super::real_bytes(py, evidence.cancellation_condition.iter().copied()),
+            super::real_bytes(py, evidence.resolution_indicator_ohm_m2.iter().copied()),
+            (
+                evidence.offset_per_m,
+                evidence.centre_uncertainty_per_m,
+                (
+                    evidence.newton_correction_per_m.re,
+                    evidence.newton_correction_per_m.im,
+                ),
+            ),
+            result
+                .direct
+                .evidence
+                .iter()
+                .map(|e| {
+                    (
+                        e.observation_error_ohm_m2,
+                        e.source_error_indicator_ohm_m2,
+                        e.observation_evaluations,
+                        e.source_evaluations,
+                    )
+                })
+                .collect(),
+        ))
+    }
 }

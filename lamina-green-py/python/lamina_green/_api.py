@@ -331,3 +331,6 @@ __all__ += ["FixedProfileAssumption", "ResidueIntegralSettings", "ResidueProject
 
 from .modal import ResidueFactorSettings, ResidueCouplingEvidence, ProjectedResidueFactors
 __all__ += ["ResidueFactorSettings", "ResidueCouplingEvidence", "ProjectedResidueFactors"]
+
+from .remainder import (PoleSubtractionSettings, PoleSubtractedProjection, PoleSubtractedResponse)
+__all__ += ["PoleSubtractionSettings", "PoleSubtractedProjection", "PoleSubtractedResponse"]

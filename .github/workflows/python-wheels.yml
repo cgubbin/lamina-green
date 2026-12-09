@@ -61,6 +61,7 @@ jobs:
           python lamina-green-py/examples/continuous_sources.py --output "$RUNNER_TEMP/continuous-sources.json"
           python lamina-green-py/examples/travelling_window.py --output "$RUNNER_TEMP/travelling-window.json"
           python lamina-green-py/examples/projected_green.py --quick --output "$RUNNER_TEMP/projected-green.json"
+          python lamina-green-py/examples/pole_subtracted_green.py > "$RUNNER_TEMP/pole-subtracted-green.json"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -78,3 +79,4 @@ jobs:
             ${{ runner.temp }}/coincident-residue.json
             ${{ runner.temp }}/projected-residue.json
             ${{ runner.temp }}/factorised-projected-residue.json
+            ${{ runner.temp }}/pole-subtracted-green.json
