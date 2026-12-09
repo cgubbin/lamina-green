@@ -1,5 +1,7 @@
 # A local pole-subtracted Green reference
 
+Available in Rust0.1.0-alpha.10 and Python0.1.0a10.
+
 A guided pole is useful structure in the Green operator, but it is not the
 whole operator. This interface separates one qualified simple pole from the
 independent direct weak projection. It retains the contact term, continuum and

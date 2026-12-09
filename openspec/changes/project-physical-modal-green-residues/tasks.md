@@ -30,3 +30,12 @@ The user authorised the morning projected-residue continuation on7 December2026.
 ## Boundaries
 
 No production FFT-VIE/GF-SIEM/coupled FDTD, general modal summation, differentiation, variable-dependent analytic observation dual or non-pole acceleration. Acceleration remains the separate investigate-projected-green-acceleration work package. Do not make this future functionality a integration-agent dependency.
+
+## 6. Approved P05 release closeout — 9 December 2026
+
+The maintainer explicitly accepted P05 and instructed merge/publication before issue implementation. Existing versioning and compiler/archive/clean-wheel/publisher verification gates remain mandatory.
+
+- [x] 6.1 Confirm exact reviewed head8b4350e and all remote gates, then merge approved PR16 through normal gates (main6d3b7fe1a017c477a316ba7738714edb8cd58267).
+- [ ] 6.2 Prepare metadata-only alpha10/a10 release PR, preserve numerical code/dependency contracts and qualify exact versioned source through compiler/archive/clean-wheel gates.
+- [ ] 6.3 Merge qualified release metadata through normal gates, publish Rust/Python through existing tag workflows and verify downloaded registry/wheel provenance plus fresh public-only installation.
+- [ ] 6.4 Record exact released APIs, evidence, limitations and continuation/handoff; keep subsequent issue fixes separate.

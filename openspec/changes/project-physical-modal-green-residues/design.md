@@ -1,5 +1,9 @@
 # Design
 
+## Approved P05 publication — 9 December 2026
+
+The maintainer accepted P05 and authorised merge/release before the subsequent issues. Exact reviewed8b4350e passed all remote compiler/archive/wheel gates and PR16 merged as6d3b7fe1a017c477a316ba7738714edb8cd58267. The additive release is alpha10/a10 under existing policy, with core0.2.7/optional mode0.5.0 unchanged. Release tasks6.1–6.4 preserve normal maintainer, provenance and clean-installation gates. Earlier pending-acceptance notes are historical. Issue fixes remain outside this release.
+
 ## Active P05 checkpoint — 9 December 2026
 
 The maintainer authorised bounded P05 after the accepted P04 release and coordinated consumer-fix publication. Greenalpha9/a9 at24608247fa81ac14f55afe430ebfcebe3d0a65c6 is the published base. P01–P04 remain accepted and independent; P05 implementation and local validation are complete candidates, with scientific/API acceptance and remote qualification pending. No merge/publication authorisation for P05. The real-spectral matched constructor, signed-SI subtraction, full tensor/frequency/geometry checks, centre/cancellation evidence, contact retention and independent scalar/complex/tensor references are recorded in validation-p05.md and docs/POLE_SUBTRACTED_GREEN.md. Earlier planning-only/unimplemented statements below are historical. Non-pole acceleration remains separate.
