@@ -42,7 +42,7 @@ jobs:
       - name: Install published dependencies and the built wheel in a fresh environment
         run: |
           python -m venv "$RUNNER_TEMP/venv"
-          "$RUNNER_TEMP/venv/bin/pip" install dist/*.whl 'lamina-py==0.4.0' pytest
+          "$RUNNER_TEMP/venv/bin/pip" install dist/*.whl 'lamina-py==0.5.0' pytest
           "$RUNNER_TEMP/venv/bin/pip" check
           "$RUNNER_TEMP/venv/bin/pip" freeze > "$RUNNER_TEMP/python-environment.txt"
       - name: Exercise arrays and independent physical reference without Rust on PATH

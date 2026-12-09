@@ -3,13 +3,13 @@
   "package": "lamina-green",
   "siblings": {},
   "registry_requirements": {
-    "lamina-core": "=0.2.6",
+    "lamina-core": "=0.2.7",
     "lamina-units": "=0.1.1",
     "quad-rs": "=0.4.1",
-    "lamina-mode": "=0.4.0"
+    "lamina-mode": "=0.5.0"
   },
   "python_requirements": {
-    "lamina-py": ">=0.4.0,<0.5",
+    "lamina-py": ">=0.5.0,<0.6",
     "numpy": ">=1.24"
   }
 }
